@@ -1,10 +1,6 @@
 package site.remlit.aster.util.webcomponent
 
-import kotlinx.html.FlowContent
-import kotlinx.html.a
-import kotlinx.html.button
-import kotlinx.html.classes
-import kotlinx.html.onClick
+import kotlinx.html.*
 
 fun FlowContent.adminButton(
 	to: String,

@@ -1,41 +1,18 @@
 package site.remlit.aster.route.admin
 
-import io.ktor.http.HttpStatusCode
-import io.ktor.server.html.respondHtml
-import io.ktor.server.routing.get
-import io.ktor.server.routing.path
-import kotlinx.html.InputType
-import kotlinx.html.classes
-import kotlinx.html.dir
-import kotlinx.html.div
-import kotlinx.html.form
-import kotlinx.html.h1
-import kotlinx.html.h2
-import kotlinx.html.h3
-import kotlinx.html.option
-import kotlinx.html.p
-import kotlinx.html.select
-import kotlinx.html.span
-import kotlinx.html.table
-import kotlinx.html.td
-import kotlinx.html.th
-import kotlinx.html.tr
+import io.ktor.http.*
+import io.ktor.server.html.*
+import io.ktor.server.routing.*
+import kotlinx.html.*
 import org.jetbrains.exposed.v1.core.like
 import org.jetbrains.exposed.v1.core.neq
-import site.remlit.aster.common.model.type.PolicyType
 import site.remlit.aster.common.model.type.RoleType
-import site.remlit.aster.db.table.InstanceTable
 import site.remlit.aster.db.table.PolicyTable
 import site.remlit.aster.model.Configuration
 import site.remlit.aster.registry.RouteRegistry
-import site.remlit.aster.service.InstanceService
 import site.remlit.aster.service.PolicyService
 import site.remlit.aster.util.authentication
-import site.remlit.aster.util.webcomponent.adminButton
-import site.remlit.aster.util.webcomponent.adminInput
-import site.remlit.aster.util.webcomponent.adminListNav
-import site.remlit.aster.util.webcomponent.adminPage
-import site.remlit.aster.util.webcomponent.ctn
+import site.remlit.aster.util.webcomponent.*
 
 object AdminPolicyRoutes {
 	fun register() = RouteRegistry.registerRoute {

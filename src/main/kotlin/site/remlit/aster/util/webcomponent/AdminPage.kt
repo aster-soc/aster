@@ -1,17 +1,6 @@
 package site.remlit.aster.util.webcomponent
 
-import kotlinx.html.FlowContent
-import kotlinx.html.HTML
-import kotlinx.html.body
-import kotlinx.html.classes
-import kotlinx.html.div
-import kotlinx.html.head
-import kotlinx.html.id
-import kotlinx.html.main
-import kotlinx.html.script
-import kotlinx.html.span
-import kotlinx.html.styleLink
-import kotlinx.html.title
+import kotlinx.html.*
 import site.remlit.aster.common.model.type.InstanceRegistrationsType
 import site.remlit.aster.model.Configuration
 

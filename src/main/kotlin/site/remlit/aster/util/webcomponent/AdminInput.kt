@@ -1,11 +1,6 @@
 package site.remlit.aster.util.webcomponent
 
-import kotlinx.html.B
-import kotlinx.html.FlowContent
-import kotlinx.html.InputType
-import kotlinx.html.classes
-import kotlinx.html.input
-import kotlinx.html.onSubmit
+import kotlinx.html.*
 
 fun FlowContent.adminInput(
 	type: InputType,

@@ -13,7 +13,6 @@ import site.remlit.aster.model.ApiException
 import site.remlit.aster.registry.RouteRegistry
 import site.remlit.aster.service.DriveService
 import site.remlit.aster.service.TimelineService
-import site.remlit.aster.util.authenticatedUserKey
 import site.remlit.aster.util.authentication
 import site.remlit.aster.util.user
 

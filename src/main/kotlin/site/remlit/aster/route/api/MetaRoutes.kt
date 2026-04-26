@@ -1,6 +1,5 @@
 package site.remlit.aster.route.api
 
-import io.ktor.http.*
 import io.ktor.server.response.*
 import io.ktor.server.routing.*
 import site.remlit.aster.common.model.Meta

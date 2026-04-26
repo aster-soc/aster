@@ -1,11 +1,6 @@
 package site.remlit.aster.util.webcomponent
 
-import kotlinx.html.FlowContent
-import kotlinx.html.InputType
-import kotlinx.html.classes
-import kotlinx.html.div
-import kotlinx.html.form
-import kotlinx.html.id
+import kotlinx.html.*
 
 fun FlowContent.adminListNav(base: Long, take: Int, query: String?) {
 	div {

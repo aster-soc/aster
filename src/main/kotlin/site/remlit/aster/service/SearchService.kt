@@ -4,11 +4,7 @@ import org.jetbrains.exposed.v1.core.and
 import org.jetbrains.exposed.v1.core.eq
 import org.jetbrains.exposed.v1.core.like
 import org.jetbrains.exposed.v1.core.or
-import site.remlit.aster.common.model.NoteSearchResult
-import site.remlit.aster.common.model.SearchResult
-import site.remlit.aster.common.model.SearchResults
-import site.remlit.aster.common.model.User
-import site.remlit.aster.common.model.UserSearchResult
+import site.remlit.aster.common.model.*
 import site.remlit.aster.db.table.NoteTable
 import site.remlit.aster.db.table.UserTable
 import site.remlit.aster.model.Service

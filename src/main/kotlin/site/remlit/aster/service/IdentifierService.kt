@@ -1,11 +1,11 @@
 package site.remlit.aster.service
 
 import org.jetbrains.annotations.ApiStatus
+import site.remlit.aidx4j.AidUtil
+import site.remlit.aidx4j.AidxUtil
 import site.remlit.aster.model.Configuration
 import site.remlit.aster.model.IdentifierType
 import site.remlit.aster.model.Service
-import site.remlit.aidx4j.AidUtil
-import site.remlit.aidx4j.AidxUtil
 import java.util.*
 
 /**

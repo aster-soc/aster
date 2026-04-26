@@ -6,24 +6,11 @@ import org.jetbrains.exposed.v1.jdbc.transactions.transaction
 import org.slf4j.LoggerFactory
 import site.remlit.aster.db.entity.InboxQueueEntity
 import site.remlit.aster.exception.GracefulInboxException
-import site.remlit.aster.model.ap.InboxHandler
 import site.remlit.aster.model.ap.ApTypedObject
+import site.remlit.aster.model.ap.InboxHandler
 import site.remlit.aster.model.ap.InboxPreprocessor
 import site.remlit.aster.service.QueueService
-import site.remlit.aster.service.ap.inbox.ApAcceptHandler
-import site.remlit.aster.service.ap.inbox.ApAddHandler
-import site.remlit.aster.service.ap.inbox.ApAnnounceHandler
-import site.remlit.aster.service.ap.inbox.ApBiteHandler
-import site.remlit.aster.service.ap.inbox.ApBlockHandler
-import site.remlit.aster.service.ap.inbox.ApCreateHandler
-import site.remlit.aster.service.ap.inbox.ApDeleteHandler
-import site.remlit.aster.service.ap.inbox.ApEmojiReactHandler
-import site.remlit.aster.service.ap.inbox.ApFollowHandler
-import site.remlit.aster.service.ap.inbox.ApLikeHandler
-import site.remlit.aster.service.ap.inbox.ApRejectHandler
-import site.remlit.aster.service.ap.inbox.ApRemoveHandler
-import site.remlit.aster.service.ap.inbox.ApUndoHandler
-import site.remlit.aster.service.ap.inbox.ApUpdateHandler
+import site.remlit.aster.service.ap.inbox.*
 import site.remlit.aster.util.jsonConfig
 import kotlin.reflect.full.createInstance
 

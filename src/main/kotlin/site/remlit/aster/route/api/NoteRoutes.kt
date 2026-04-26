@@ -14,13 +14,7 @@ import site.remlit.aster.db.entity.UserEntity
 import site.remlit.aster.model.ApiException
 import site.remlit.aster.model.Configuration
 import site.remlit.aster.registry.RouteRegistry
-import site.remlit.aster.service.BookmarkService
-import site.remlit.aster.service.IdentifierService
-import site.remlit.aster.service.NoteService
-import site.remlit.aster.service.NotificationService
-import site.remlit.aster.service.ReportService
-import site.remlit.aster.service.RoleService
-import site.remlit.aster.service.VisibilityService
+import site.remlit.aster.service.*
 import site.remlit.aster.util.authentication
 import site.remlit.aster.util.model.findReplies
 import site.remlit.aster.util.model.fromEntity

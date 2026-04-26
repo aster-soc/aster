@@ -12,9 +12,9 @@ import site.remlit.aster.db.entity.UserEntity
 import site.remlit.aster.db.table.NoteTable
 import site.remlit.aster.exception.GracefulInboxException
 import site.remlit.aster.model.ap.ApIdOrObject
-import site.remlit.aster.model.ap.InboxHandler
 import site.remlit.aster.model.ap.ApNote
 import site.remlit.aster.model.ap.ApTypedObject
+import site.remlit.aster.model.ap.InboxHandler
 import site.remlit.aster.model.ap.activity.ApAnnounceActivity
 import site.remlit.aster.model.ap.activity.ApFollowActivity
 import site.remlit.aster.model.ap.activity.ApLikeActivity

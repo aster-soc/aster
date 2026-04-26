@@ -3,11 +3,10 @@ package site.remlit.aster.route.api
 import io.ktor.http.*
 import io.ktor.server.response.*
 import io.ktor.server.routing.*
-import io.ktor.server.util.getOrFail
+import io.ktor.server.util.*
 import org.jetbrains.exposed.v1.core.and
 import org.jetbrains.exposed.v1.core.eq
 import org.jetbrains.exposed.v1.core.less
-import site.remlit.aster.db.table.NoteBookmarkTable
 import site.remlit.aster.db.table.RelationshipTable
 import site.remlit.aster.db.table.UserTable
 import site.remlit.aster.model.ApiException

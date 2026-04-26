@@ -1,9 +1,8 @@
 package site.remlit.aster.route.api
 
-import io.ktor.http.HttpStatusCode
-import io.ktor.server.response.respond
-import io.ktor.server.routing.get
-import io.ktor.server.routing.post
+import io.ktor.http.*
+import io.ktor.server.response.*
+import io.ktor.server.routing.*
 import site.remlit.aster.common.model.type.RoleType
 import site.remlit.aster.registry.RouteRegistry
 import site.remlit.aster.util.authentication

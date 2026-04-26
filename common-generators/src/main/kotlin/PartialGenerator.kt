@@ -1,17 +1,8 @@
 package site.remlit.aster.common.generator
 
-import com.squareup.kotlinpoet.FileSpec
-import com.squareup.kotlinpoet.FunSpec
-import com.squareup.kotlinpoet.KModifier
-import com.squareup.kotlinpoet.PropertySpec
-import com.squareup.kotlinpoet.TypeSpec
-import com.squareup.kotlinpoet.asTypeName
+import com.squareup.kotlinpoet.*
 import kotlinx.serialization.Serializable
-import site.remlit.aster.common.model.DriveFile
-import site.remlit.aster.common.model.Instance
-import site.remlit.aster.common.model.Note
-import site.remlit.aster.common.model.Policy
-import site.remlit.aster.common.model.User
+import site.remlit.aster.common.model.*
 import java.time.LocalDateTime
 import kotlin.reflect.KClass
 import kotlin.reflect.full.declaredMemberProperties

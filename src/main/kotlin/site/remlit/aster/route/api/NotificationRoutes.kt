@@ -11,7 +11,6 @@ import site.remlit.aster.db.table.UserTable
 import site.remlit.aster.registry.RouteRegistry
 import site.remlit.aster.service.NotificationService
 import site.remlit.aster.service.TimelineService
-import site.remlit.aster.util.authenticatedUserKey
 import site.remlit.aster.util.authentication
 import site.remlit.aster.util.user
 

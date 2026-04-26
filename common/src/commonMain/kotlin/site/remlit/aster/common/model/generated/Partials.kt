@@ -3,18 +3,10 @@
 // Generated on 2026-01-09T17:41:19.235923
 package site.remlit.aster.common.model.generated
 
-import kotlin.Boolean
-import kotlin.String
-import kotlin.collections.List
-import kotlin.time.Instant
 import kotlinx.serialization.Serializable
-import site.remlit.aster.common.model.Note
-import site.remlit.aster.common.model.NoteAttachment
-import site.remlit.aster.common.model.SmallNote
-import site.remlit.aster.common.model.SmallUser
-import site.remlit.aster.common.model.User
-import site.remlit.aster.common.model.Visibility
+import site.remlit.aster.common.model.*
 import site.remlit.aster.common.model.type.PolicyType
+import kotlin.time.Instant
 
 /**
  * Partial DriveFile. Not every property needs to be specified.

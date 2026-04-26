@@ -1,10 +1,9 @@
 package site.remlit.aster.route.ap
 
-import io.ktor.http.HttpStatusCode
-import io.ktor.server.response.respond
-import io.ktor.server.routing.get
-import io.ktor.server.util.getOrFail
-import site.remlit.aster.db.table.RelationshipTable
+import io.ktor.http.*
+import io.ktor.server.response.*
+import io.ktor.server.routing.*
+import io.ktor.server.util.*
 import site.remlit.aster.model.ApiException
 import site.remlit.aster.model.ap.ApIdOrObject
 import site.remlit.aster.model.ap.activity.ApAcceptActivity

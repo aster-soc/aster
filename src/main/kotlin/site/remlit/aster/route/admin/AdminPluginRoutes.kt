@@ -3,13 +3,7 @@ package site.remlit.aster.route.admin
 import io.ktor.http.*
 import io.ktor.server.html.*
 import io.ktor.server.routing.*
-import kotlinx.html.b
-import kotlinx.html.classes
-import kotlinx.html.code
-import kotlinx.html.div
-import kotlinx.html.li
-import kotlinx.html.p
-import kotlinx.html.ul
+import kotlinx.html.*
 import site.remlit.aster.common.model.type.RoleType
 import site.remlit.aster.registry.PluginRegistry
 import site.remlit.aster.registry.RouteRegistry

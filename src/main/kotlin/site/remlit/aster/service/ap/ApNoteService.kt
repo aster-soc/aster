@@ -26,14 +26,7 @@ import site.remlit.aster.model.Configuration
 import site.remlit.aster.model.Service
 import site.remlit.aster.model.ap.ApDocument
 import site.remlit.aster.model.ap.ApIdOrObject
-import site.remlit.aster.service.DriveService
-import site.remlit.aster.service.IdentifierService
-import site.remlit.aster.service.InstanceService
-import site.remlit.aster.service.NoteService
-import site.remlit.aster.service.ResolverService
-import site.remlit.aster.service.UserService
-import site.remlit.aster.service.VisibilityService
-import site.remlit.aster.util.detached
+import site.remlit.aster.service.*
 import site.remlit.aster.util.jsonConfig
 import site.remlit.aster.util.model.fromEntity
 import kotlin.time.Clock

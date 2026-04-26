@@ -2,11 +2,7 @@ package site.remlit.aster.common.generator
 
 import java.nio.file.Files
 import java.nio.file.Path
-import kotlin.io.path.Path
-import kotlin.io.path.absolute
-import kotlin.io.path.exists
-import kotlin.io.path.readText
-import kotlin.io.path.writeText
+import kotlin.io.path.*
 
 object SourceWriter {
 	val commonMainSource =
