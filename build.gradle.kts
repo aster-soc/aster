@@ -11,8 +11,6 @@ plugins {
 	id("com.gradleup.shadow")
 	id("org.jetbrains.dokka")
 	id("org.jetbrains.dokka-javadoc")
-
-	id("io.gitlab.arturbosch.detekt")
 }
 
 group = "site.remlit"
@@ -120,18 +118,6 @@ ktor {
 	}
 }
 
-// style
-
-detekt {
-	toolVersion = "1.23.8"
-	config.setFrom(file("detekt.yml"))
-	buildUponDefaultConfig = true
-}
-
-if ("detekt" !in gradle.startParameter.taskNames) {
-	tasks.detekt { enabled = false }
-}
-
 tasks.distTar { enabled = false }
 tasks.distZip { enabled = false }
 tasks.shadowDistTar { enabled = false }
@@ -140,7 +126,6 @@ tasks.shadowDistZip { enabled = false }
 // building
 
 tasks.register("preCommit") {
-	dependsOn("detekt")
 	dependsOn("test")
 }
 
