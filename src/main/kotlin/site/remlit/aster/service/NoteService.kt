@@ -629,7 +629,7 @@ object NoteService : Service {
 			val mentionedUsers = mutableListOf<UserEntity>()
 
 			if (it.note.replyingTo != null)
-				mentionedUsers.add(UserEntity[it.note.replyingTo!!.user.id])
+				transaction { mentionedUsers.add(UserEntity[it.note.replyingTo!!.user.id]) }
 
 			if (it.note.to != null)
 				it.note.to!!.forEach { to -> mentionedUsers.add(UserEntity[to]) }
@@ -640,7 +640,7 @@ object NoteService : Service {
 				NotificationService.create(
 					NotificationType.Mention,
 					user,
-					UserEntity[author.id],
+					transaction { UserEntity[author.id] },
 					it.note
 				)
 			}

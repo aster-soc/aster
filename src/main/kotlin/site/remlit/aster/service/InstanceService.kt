@@ -239,7 +239,7 @@ object InstanceService : Service {
 				this.name = instance.name
 				this.description = instance.description
 				if (instance.color != null)
-					this.color = instance.color!!
+					this.color = instance.color!!.removePrefix("#")
 				this.icon = instance.icon
 
 				this.software = instance.software

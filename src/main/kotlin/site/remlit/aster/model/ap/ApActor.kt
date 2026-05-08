@@ -5,6 +5,7 @@ import kotlinx.serialization.Serializable
 import site.remlit.aster.common.util.toLocalInstant
 import site.remlit.aster.db.entity.UserEntity
 import site.remlit.aster.service.ap.ApIdService
+import site.remlit.aster.service.ap.ApVisibilityService
 import kotlin.time.Instant
 
 /**
@@ -32,6 +33,7 @@ data class ApActor(
 	val manuallyApprovesFollowers: Boolean = false,
 	val isCat: Boolean = false,
 	val speakAsCat: Boolean = false,
+	val canBite: String? = null,
 
 	@SerialName("vcard:bday")
 	val vcardBday: String? = null,
@@ -79,6 +81,7 @@ data class ApActor(
 				manuallyApprovesFollowers = user.locked,
 				isCat = user.isCat,
 				speakAsCat = user.isCat,
+				canBite = ApVisibilityService.AS_PUBLIC, // todo: bite controls
 
 				vcardBday = user.birthday,
 				vcardAddress = user.location,

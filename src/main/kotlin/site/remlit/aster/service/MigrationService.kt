@@ -195,8 +195,10 @@ object MigrationService : Service {
 					.split(";")
 					.forEach { sql ->
 						conn.createStatement().use { stmt ->
+							if (sql.isBlank()) return@forEach
+
 							// this SQL is safe, it's provided by the jar
-							println(sql)
+							logger.debug("	${sql.trim()}")
 
 							@Suppress("SqlSourceToSinkFlow")
 							stmt.execute(sql)
