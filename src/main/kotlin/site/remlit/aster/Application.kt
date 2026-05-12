@@ -41,9 +41,6 @@ import site.remlit.aster.util.setJsonConfig
 import site.remlit.effekt.effect
 import kotlin.system.exitProcess
 
-typealias KtorApplication = io.ktor.server.application.Application
-
-private class Application
 private val logger = LoggerFactory.getLogger(Application::class.java)
 
 /**
@@ -77,7 +74,7 @@ internal fun main(args: Array<String>) {
 
 	ApplicationBeginStartEvent().call()
 
-	val server = embeddedServer(Netty, Configuration.port, Configuration.host, module = KtorApplication::module)
+	val server = embeddedServer(Netty, Configuration.port, Configuration.host, module = Application::module)
 
 	addShutdownHook {
 		server.stop()
@@ -91,7 +88,7 @@ internal fun main(args: Array<String>) {
 }
 
 @ApiStatus.Internal
-fun KtorApplication.module() {
+fun Application.module() {
 	addShutdownHook {
 		ApplicationBeginShutdownEvent().call()
 		logger.info("Shutting down...")

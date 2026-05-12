@@ -5,7 +5,6 @@ import site.remlit.aster.common.model.User
 import site.remlit.aster.common.util.toLocalInstant
 import site.remlit.aster.db.entity.InviteEntity
 
-
 fun Invite.Companion.fromEntity(entity: InviteEntity): Invite = Invite(
 	id = entity.id.toString(),
 	code = entity.code,

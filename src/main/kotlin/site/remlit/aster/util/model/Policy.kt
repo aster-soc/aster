@@ -4,7 +4,6 @@ import site.remlit.aster.common.model.Policy
 import site.remlit.aster.common.util.toLocalInstant
 import site.remlit.aster.db.entity.PolicyEntity
 
-
 fun Policy.Companion.fromEntity(entity: PolicyEntity): Policy = Policy(
 	id = entity.id.toString(),
 	type = entity.type,

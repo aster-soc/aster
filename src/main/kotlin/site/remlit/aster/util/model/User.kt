@@ -5,7 +5,6 @@ import site.remlit.aster.common.model.User
 import site.remlit.aster.common.util.toLocalInstant
 import site.remlit.aster.db.entity.UserEntity
 
-
 fun User.Companion.fromEntity(entity: UserEntity) = User(
 	id = entity.id.toString(),
 	apId = entity.apId,

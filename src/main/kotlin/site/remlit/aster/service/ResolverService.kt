@@ -13,6 +13,7 @@ import io.ktor.serialization.kotlinx.json.*
 import io.ktor.server.http.*
 import kotlinx.serialization.json.JsonObject
 import org.slf4j.LoggerFactory
+import site.remlit.aster.exception.PolicyException
 import site.remlit.aster.exception.ResolverException
 import site.remlit.aster.model.Configuration
 import site.remlit.aster.model.PackageInformation
@@ -30,14 +31,6 @@ import kotlin.time.ExperimentalTime
  * */
 object ResolverService : Service {
 	private val logger = LoggerFactory.getLogger(ResolverService::class.java)
-
-	/**
-	 * Range from 200 to 299, acceptable response status
-	 * codes indicating no error.
-	 * */
-	@JvmStatic
-	@Suppress("MagicNumber")
-	val okRange = 200 .. 299
 
 	/**
 	 * Creates an HTTP client with default request headers
@@ -74,21 +67,32 @@ object ResolverService : Service {
 		}
 	}
 
+	/**
+	 * Default client for ResolverService
+	 * @since 2026.5.1-SNAPSHOT
+	 * */
+	private val client = createClient()
+
+
 	private inline fun tryRequest(block: () -> JsonObject?): JsonObject? =
 		try {
 			return block()
 		} catch (e: ResolverException) {
 			logger.info("Request failed: ${e.status.value} ${e.message}")
 			return null
+		} catch (e: PolicyException) {
+			logger.info("Policy blocked request: ${e.message}")
+			return null
 		} catch (e: Exception) {
 			logger.info("Request failed: ${e.message}")
 			return null
 		}
 
+
 	/**
-	 * Resolve a URL
+	 * Resolve a URL without signing the request
 	 *
-	 * In most cases, it's reccomended to use resolveSigned instead
+	 * In most cases, it's recommended to use resolveSigned instead
 	 *
 	 * @param url URL to resolve as a String
 	 * @param accept Accept header's content, defaults to application/activity+json
@@ -96,36 +100,37 @@ object ResolverService : Service {
 	 * @return JsonObject or null
 	 * */
 	@JvmStatic
-	suspend fun resolve(url: String, accept: String = "application/activity+json"): JsonObject? {
+	suspend fun resolve(
+		url: String,
+		accept: String = "application/activity+json"
+	): JsonObject? {
 		val url = Url(url)
 
 		if (url.host == Configuration.host)
 			throw IllegalArgumentException("Attempted to resolve local url")
 
-		if (PolicyService.shouldBlock(url.host)) {
-			logger.debug("Blocked resolve request for {}", url)
-			return null
-		}
+		if (PolicyService.shouldBlock(url.host))
+			throw PolicyException("${url.host} is blocked")
 
 		return tryRequest {
-			val client = createClient()
 			val response = client.get(url) {
-				headers.append("Accept", accept)
+				headers {
+					append("Accept", accept)
+				}
 			}
 			client.close()
 
 			logger.info("${response.status} ${response.request.method} - ${response.request.url}")
 
-			if (response.status.value !in okRange)
+			if (response.status.isSuccess())
 				throw ResolverException(response.status, response.status.description)
 
-			val body: JsonObject? = response.body()
-			return body
+			return response.body<JsonObject?>()
 		}
 	}
 
 	/**
-	 * Resolve a URL, signed
+	 * Resolve a URL and sign the request
 	 *
 	 * @param url URL to resolve as a String
 	 * @param accept Accept header's content, defaults to application/activity+json
@@ -145,11 +150,10 @@ object ResolverService : Service {
 		if (url.host == Configuration.host)
 			throw IllegalArgumentException("Attempted to resolve local url")
 
-		if (PolicyService.shouldBlock(url.host)) {
-			logger.debug("Blocked resolve request for {}", url)
-			return null
-		}
+		if (PolicyService.shouldBlock(url.host))
+			throw PolicyException("${url.host} is blocked")
 
+		// TODO: check standard for specific zone, probably right though
 		val date = LocalDateTime.now(ZoneId.of("GMT"))
 			.toHttpDateString()
 
@@ -159,11 +163,12 @@ object ResolverService : Service {
 		val actorPrivate = UserService.getPrivateById(actor.id.toString())!!
 
 		return tryRequest {
-			val client = createClient()
 			val response = client.get(url) {
-				headers.append("Host", url.host)
-				headers.append("Date", date)
-				headers.append("Accept", accept)
+				headers {
+					append("Host", url.host)
+					append("Date", date)
+					append("Accept", accept)
+				}
 
 				val sig = ApSignatureService.createSignature(
 					url.encodedPath,
@@ -180,12 +185,10 @@ object ResolverService : Service {
 			}
 			client.close()
 
-			if (response.status.value !in okRange)
-				throw ResolverException(response.status, response.status.description)
+			if (response.status.isSuccess()) throw ResolverException(response.status, response.status.description)
 			else logger.info("${response.status} ${response.request.method} - ${response.request.url}")
 
-			val body: JsonObject? = response.body()
-			return body
+			return response.body<JsonObject?>()
 		}
 	}
 }
