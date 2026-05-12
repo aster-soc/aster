@@ -34,21 +34,16 @@ object VisibilityService : Service {
 		if (author == user)
 			return true
 
-		if (
-			user == null &&
-			(visibility == Visibility.Unlisted || visibility == Visibility.Public)
-		) return true
+		if (user == null && (visibility == Visibility.Unlisted || visibility == Visibility.Public))
+			return true
 		
-		if (user == null) return false
+		if (user == null)
+			return false
 
-		val author = User.fromEntity(
-			UserService.getById(author)
-				?: throw IllegalArgumentException("Author not found")
-		)
-		val user = User.fromEntity(
-			UserService.getById(user)
-				?: throw IllegalArgumentException("User not found")
-		)
+		val author = User.fromEntity(UserService.getById(author)
+			?: throw IllegalArgumentException("Author not found"))
+		val user = User.fromEntity(UserService.getById(user)
+			?: throw IllegalArgumentException("User not found"))
 
 		var ignoreRelationship = ignoreRelationship
 

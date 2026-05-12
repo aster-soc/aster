@@ -1,5 +1,7 @@
 package site.remlit.aster.service
 
+import io.ktor.http.escapeIfNeeded
+import io.ktor.util.escapeHTML
 import org.owasp.html.HtmlPolicyBuilder
 import org.owasp.html.PolicyFactory
 import site.remlit.aster.model.Service
@@ -27,7 +29,16 @@ object SanitizerService : Service {
 	 * @return Sanitized string
 	 * */
 	@JvmStatic
-	fun sanitize(string: String): String =
-		policy.sanitize(string)
+	fun sanitize(string: String): String = policy.sanitize(string)
 			.replace("&#64;", "@")
+
+	/**
+	 * Escapes potentially dangerous user input
+	 *
+	 * @param string String to escape
+	 *
+	 * @return Escaped string
+	 * */
+	@JvmStatic
+	fun escape(string: String): String = string.escapeHTML()
 }

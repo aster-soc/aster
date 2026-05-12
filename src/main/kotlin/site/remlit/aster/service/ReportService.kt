@@ -152,8 +152,7 @@ object ReportService : Service {
 			}
 		}
 
-		return getById(id)
-			?: throw InsertFailureException("Failed to create report")
+		return getById(id) ?: throw InsertFailureException("Failed to create report")
 	}
 
 	/**
@@ -202,10 +201,10 @@ object ReportService : Service {
 		val report = getById(report)
 			?: throw IllegalArgumentException("Report not found")
 
-		ReportDeleteEvent(report).call()
-
 		transaction {
 			ReportEntity[report.id].delete()
 		}
+
+		ReportDeleteEvent(report).call()
 	}
 }

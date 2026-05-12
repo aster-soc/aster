@@ -87,8 +87,13 @@ object RelationshipService : Service {
 	 * @return Relationship, if any
 	 * */
 	@JvmStatic
-	fun getByIds(type: RelationshipType, to: String, from: String) = get(
-		userToAlias[UserTable.id] eq to and (userFromAlias[UserTable.id] eq from) and (RelationshipTable.type eq type)
+	fun getByIds(
+		type: RelationshipType,
+		to: String,
+		from: String
+	) = get(
+		userToAlias[UserTable.id] eq to and (userFromAlias[UserTable.id] eq from) and
+			(RelationshipTable.type eq type)
 	)
 
 	/**
@@ -168,20 +173,18 @@ object RelationshipService : Service {
 	 * @return Pair of relationships
 	 * */
 	@JvmStatic
-	fun getPair(to: String, from: String): RelationshipPair {
-		return RelationshipPair(
-			this.get(RelationshipTable.to eq from and (RelationshipTable.from eq to)),
-			this.get(RelationshipTable.to eq to and (RelationshipTable.from eq from))
+	fun getPair(to: String, from: String): RelationshipPair =
+		RelationshipPair(
+			get(RelationshipTable.to eq from and (RelationshipTable.from eq to)),
+			get(RelationshipTable.to eq to and (RelationshipTable.from eq from))
 		)
-	}
 
 	@JvmStatic
-	fun mapPair(pair: Pair<Relationship?, Relationship?>): Map<String, Relationship?> {
-		return mapOf(
+	fun mapPair(pair: Pair<Relationship?, Relationship?>): Map<String, Relationship?> =
+		mapOf(
 			"to" to pair.first,
 			"from" to pair.second
 		)
-	}
 
 	//<editor-fold desc="Checks">
 	/**
@@ -194,12 +197,12 @@ object RelationshipService : Service {
 	 * */
 	@JvmStatic
 	fun eitherBlocking(to: String, from: String): Boolean {
-		val pair = this.getPair(to, from)
+		val pair = getPair(to, from)
 
-		if (pair.to != null && pair.to?.type == RelationshipType.Block)
+		if (pair.to != null && pair.to!!.type == RelationshipType.Block)
 			return true
 
-		if (pair.from != null && pair.from?.type == RelationshipType.Block)
+		if (pair.from != null && pair.from!!.type == RelationshipType.Block)
 			return true
 
 		return false
@@ -215,8 +218,7 @@ object RelationshipService : Service {
 	 * */
 	@JvmStatic
 	fun muteExists(to: String, from: String): Boolean {
-		val relationship = this.get(RelationshipTable.to eq to and (RelationshipTable.from eq from))
-
+		val relationship = get(RelationshipTable.to eq to and (RelationshipTable.from eq from))
 		return relationship != null && relationship.type == RelationshipType.Mute
 	}
 
@@ -230,8 +232,7 @@ object RelationshipService : Service {
 	 * */
 	@JvmStatic
 	fun followExists(to: String, from: String): Boolean {
-		val relationship = this.get(RelationshipTable.to eq to and (RelationshipTable.from eq from))
-
+		val relationship = get(RelationshipTable.to eq to and (RelationshipTable.from eq from))
 		return relationship != null && relationship.type == RelationshipType.Follow
 	}
 	//</editor-fold>
@@ -333,7 +334,7 @@ object RelationshipService : Service {
 	 * @return Updated relationship
 	 * */
 	@JvmStatic
-	fun accept(id: String): Relationship? {
+	fun accept(id: String): Relationship {
 		// todo: Notifications
 		transaction {
 			RelationshipEntity.findByIdAndUpdate(id) {
@@ -375,7 +376,7 @@ object RelationshipService : Service {
 	 * @return Updated relationship
 	 * */
 	@JvmStatic
-	fun acceptByApId(apId: String): Relationship? = accept(
+	fun acceptByApId(apId: String): Relationship = accept(
 		get(RelationshipTable.activityId eq apId)?.id
 			?: throw IllegalArgumentException("Relationship not found")
 	)

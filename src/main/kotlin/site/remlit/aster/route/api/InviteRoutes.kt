@@ -32,28 +32,11 @@ internal object InviteRoutes {
 				post("/api/mod/invite") {
 					val authenticatedUser = call.user()
 
-					val id = IdentifierService.generate()
-					val code = RandomService.generateString()
-
-					transaction {
-						InviteEntity.new(id) {
-							this.code = code
-							creator = authenticatedUser
-						}
-					}
-
-					val invite =
-						InviteService.getById(id) ?: throw ApiException(
-							HttpStatusCode.NotFound,
-							"Not found after creation"
-						)
-
-					call.respond(invite)
+					call.respond(InviteService.create(authenticatedUser))
 				}
 
 				delete("/api/mod/invite/{id}") {
-					val invite =
-						InviteService.getById(call.parameters.getOrFail("id"))
+					val invite = InviteService.getById(call.parameters.getOrFail("id"))
 							?: throw ApiException(HttpStatusCode.NotFound)
 
 					InviteService.deleteById(invite.id)

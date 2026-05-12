@@ -115,6 +115,7 @@ object ApValidationService : Service {
 		val headersRegex = buildHeaderRegex("headers")
 		val signatureRegex = buildHeaderRegex("signature")
 
+		// todo: What is this?
 		val sigKeyId = keyIdRegex.find(signatureHeader)?.groups?.get(1)?.value
 			?: throw ApValidationException(
 				ApValidationExceptionType.Unauthorized,
@@ -145,21 +146,19 @@ object ApValidationService : Service {
 			orNull { jsonConfig.decodeFromString<ApTypedObject>(string) }
 		else null
 
-		if (PolicyService.shouldBlock(actorHost, typedObj?.type)) {
+		if (PolicyService.shouldBlock(actorHost, typedObj?.type))
 			throw ApValidationException(
 				ApValidationExceptionType.Unauthorized,
 				"Request blocked by local policy"
 			)
-		}
 
 		val actor = ApActorService.resolve(actorApId)
 		if (actor == null) {
-			if (typedObj?.type == "Delete") {
+			if (typedObj?.type == "Delete")
 				throw ApValidationException(
 					ApValidationExceptionType.Ignore,
 					"Actor not found and activity is Delete, ignoring"
 				)
-			}
 
 			throw ApValidationException(
 				ApValidationExceptionType.Unauthorized,
@@ -182,14 +181,11 @@ object ApValidationService : Service {
 			)
 		}
 
-		if (
-			!isSignatureValid
-		) {
+		if (!isSignatureValid)
 			throw ApValidationException(
 				ApValidationExceptionType.Forbidden,
 				"Signature invalid"
 			)
-		}
 
 		return actor
 	}

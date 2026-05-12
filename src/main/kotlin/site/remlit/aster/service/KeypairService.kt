@@ -29,15 +29,16 @@ object KeypairService : Service {
 	 * Converts a key to pem string.
 	 *
 	 * @param type Type of key
-	 * @param key Keypair
+	 * @param key Key pair
 	 *
 	 * @return Pem version of key
 	 * */
 	@JvmStatic
 	fun keyToPem(type: KeyType, key: KeyPair): String {
-		val base64Key =
-			Base64.getEncoder()
-				.encodeToString(if (type == KeyType.Private) key.private.encoded else key.public.encoded)
+		val base64Key = Base64.getEncoder().encodeToString(
+			if (type == KeyType.Private) key.private.encoded
+			else key.public.encoded
+		)
 
 		val start = if (type == KeyType.Private) "-----BEGIN PRIVATE KEY-----\n" else "-----BEGIN PUBLIC KEY-----\n"
 		val end = if (type == KeyType.Private) "\n-----END PRIVATE KEY-----\n" else "\n-----END PUBLIC KEY-----\n"

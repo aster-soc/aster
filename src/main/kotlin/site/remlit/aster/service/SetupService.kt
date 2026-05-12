@@ -52,7 +52,7 @@ object SetupService : Service {
 		if (existingAdminRole != null) {
 			logger.debug("Admin role already exists")
 		} else {
-			logger.warn("Admin role missing, generating...")
+			logger.info("Admin role missing, generating...")
 
 			val id = IdentifierService.generate()
 
@@ -71,7 +71,7 @@ object SetupService : Service {
 		if (existingModRole != null) {
 			logger.debug("Mod role already exists")
 		} else {
-			logger.warn("Mod role missing, generating...")
+			logger.info("Mod role missing, generating...")
 
 			val id = IdentifierService.generate()
 
@@ -99,7 +99,7 @@ object SetupService : Service {
 		if (existingActor != null) {
 			logger.debug("Instance actor already exists")
 		} else {
-			logger.warn("Instance actor missing, generating...")
+			logger.info("Instance actor missing, generating...")
 
 			val securePassword = RandomService.generateString()
 

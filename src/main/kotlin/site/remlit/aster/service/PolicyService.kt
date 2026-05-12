@@ -101,24 +101,6 @@ object PolicyService : Service {
 	}
 
 	/**
-	 * Reduce a list of policies to their hosts
-	 *
-	 * @param policies List of policies to reduce
-	 *
-	 * @return List of hosts
-	 * */
-	@JvmStatic
-	fun reducePoliciesToHost(policies: List<PolicyEntity>): List<String> {
-		val reducedHosts: MutableList<String> = mutableListOf()
-
-		for (policy in policies) {
-			reducedHosts.add(policy.host)
-		}
-
-		return reducedHosts
-	}
-
-	/**
 	 * Create a new federation policy
 	 *
 	 * @param type Type of policy

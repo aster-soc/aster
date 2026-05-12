@@ -133,6 +133,7 @@ object NotificationService : Service {
 		relationship: RelationshipEntity?
 	): Notification? {
 		val id = IdentifierService.generate()
+
 		transaction {
 			NotificationEntity.new(id) {
 				this.type = type

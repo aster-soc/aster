@@ -1,6 +1,7 @@
 package site.remlit.aster.util
 
 const val PASSWORD_HASH_COST = 12
+// TODO: configure min length
 const val PASSWORD_MIN_LENGTH = 6
 
 const val HEX_CODE_LENGTH = 6

@@ -139,7 +139,6 @@ object ResolverService : Service {
 	 * @return JsonObject or null
 	 * */
 	@JvmStatic
-	@OptIn(ExperimentalTime::class)
 	suspend fun resolveSigned(
 		url: String,
 		accept: String = "application/activity+json",

@@ -12,7 +12,6 @@ import site.remlit.aster.db.entity.UserEntity
 import site.remlit.aster.exception.ResolverException
 import site.remlit.aster.model.ap.DeliverPreprocessor
 import site.remlit.aster.service.*
-import site.remlit.aster.service.ResolverService.okRange
 import site.remlit.aster.util.jsonConfig
 import java.time.LocalDateTime
 import java.time.ZoneId
@@ -25,6 +24,11 @@ import kotlin.reflect.full.createInstance
  * */
 object ApDeliverService {
 	private val logger = LoggerFactory.getLogger(ApDeliverService::class.java)
+
+	/**
+	 * HTTP client for usage only for delivery
+	 * */
+	private val client = ResolverService.createClient()
 
 	@JvmStatic
 	val deliverPreprocessors = mutableSetOf<DeliverPreprocessor>()
@@ -40,20 +44,21 @@ object ApDeliverService {
 		logger.debug("Added deliver preprocessor ${preprocessor::class.qualifiedName}")
 	}
 
+	// todo: non-synthetic preprocessor registry
+
 	/**
 	 * Registers a deliver preprocessor
 	 * */
 	@JvmSynthetic
-	inline fun <reified T : DeliverPreprocessor> registerPreprocessor() {
+	inline fun <reified T : DeliverPreprocessor> registerPreprocessor() =
 		registerPreprocessor(T::class.createInstance())
-	}
 
 	/**
 	 * Handles preprocessing for a deliver job
 	 *
 	 * @param job Job to preprocess
 	 *
-	 * @return Processed job
+	 * @return Processed job, null if job is canceled
 	 * */
 	@JvmStatic
 	suspend fun handlePreprocessing(job: DeliverQueueEntity): DeliverQueueEntity? {
@@ -61,9 +66,16 @@ object ApDeliverService {
 
 		logger.debug("Preprocessing for deliver job {}", job.id)
 
+		var complete = false
 		deliverPreprocessors.forEach {
+			if (complete) return@forEach
+
 			modifiedJob = it.preprocess(modifiedJob)
-			if (modifiedJob == null) return@forEach
+			if (modifiedJob == null) {
+				complete = true
+				return@forEach
+			}
+
 			logger.debug("Running preprocessor {} on deliver job {}", it::class.qualifiedName, modifiedJob.id)
 		}
 
@@ -94,8 +106,7 @@ object ApDeliverService {
 		)
 
 	/**
-	 * Deliver an activity to the inboxes of followers of
-	 * the sender.
+	 * Deliver an activity to the inboxes of followers of the sender.
 	 *
 	 * @param activity Activity to send
 	 * @param sender Activity sender
@@ -106,14 +117,9 @@ object ApDeliverService {
 		activity: T,
 		sender: UserEntity,
 		and: List<String> = listOf()
-	) {
-		val inboxes = RelationshipService.getFollowers(sender).map { it.inbox }
+	) = RelationshipService.getFollowers(sender).map { it.inbox }
 			.toMutableList().apply { this.addAll(and) }.distinct()
-
-		for (inbox in inboxes) {
-			deliver<T>(activity, sender, inbox)
-		}
-	}
+			.forEach { deliver<T>(activity, sender, it) }
 
 	/**
 	 * Handle a deliver job
@@ -131,23 +137,21 @@ object ApDeliverService {
 				.toHttpDateString()
 
 			val blockPolicies = PolicyService.getAllByType(PolicyType.Block)
-			val blockedHosts = PolicyService.reducePoliciesToHost(blockPolicies)
-
-			if (blockedHosts.contains(url.host))
+			if (blockPolicies.map { it.host }.contains(url.host))
 				return
 
 			val actor = transaction { job.sender } ?: UserService.getInstanceActor()
-
 			val actorPrivate = UserService.getPrivateById(actor.id.toString())!!
 
 			val digest = "SHA-256=${ApSignatureService.createDigest(job.content.bytes)}"
 
-			val client = ResolverService.createClient()
 			val response = client.post(url) {
-				headers.append("Host", url.host)
-				headers.append("Date", date)
-				headers.append("Digest", digest)
-				headers.append("Content-Type", "application/activity+json")
+				headers {
+					append("Host", url.host)
+					append("Date", date)
+					append("Digest", digest)
+					append("Content-Type", "application/activity+json")
+				}
 
 				setBody(job.content.bytes)
 
@@ -166,10 +170,8 @@ object ApDeliverService {
 
 				headers.append("Signature", sig.first)
 			}
-			client.close()
 
-			if (response.status.value !in okRange)
-				throw ResolverException(response.status, response.status.description)
+			if (response.status.isSuccess()) throw ResolverException(response.status, response.status.description)
 			else {
 				logger.info("${response.status} ${response.request.method} - ${response.request.url}")
 				QueueService.completeDeliverJob(job)
