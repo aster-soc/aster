@@ -33,11 +33,6 @@ internal object AdminPluginRoutes {
 											li {
 												b { +"${plugin.first.name} (${plugin.first.version})" }
 												p { code { +plugin.first.mainClass } }
-												div {
-													plugin.first.adminPages.forEach { (name, href) ->
-														adminButton(href) { +name }
-													}
-												}
 											}
 										}
 									}

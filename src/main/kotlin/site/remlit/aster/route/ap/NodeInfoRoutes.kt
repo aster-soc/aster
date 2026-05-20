@@ -10,6 +10,14 @@ import org.jetbrains.exposed.v1.core.neq
 import site.remlit.aster.common.model.type.InstanceRegistrationsType
 import site.remlit.aster.db.table.UserTable
 import site.remlit.aster.model.*
+import site.remlit.aster.model.nodeinfo.NodeInfo
+import site.remlit.aster.model.nodeinfo.NodeInfoMetadata
+import site.remlit.aster.model.nodeinfo.NodeInfoMetadataMaintainer
+import site.remlit.aster.model.nodeinfo.NodeInfoSoftware
+import site.remlit.aster.model.nodeinfo.NodeInfoUsage
+import site.remlit.aster.model.nodeinfo.NodeInfoUsageUsers
+import site.remlit.aster.model.wellknown.WellKnown
+import site.remlit.aster.model.wellknown.WellKnownLink
 import site.remlit.aster.registry.RouteRegistry
 import site.remlit.aster.service.NoteService
 import site.remlit.aster.service.UserService

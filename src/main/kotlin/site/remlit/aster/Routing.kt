@@ -8,7 +8,6 @@ import org.jetbrains.annotations.ApiStatus
 import site.remlit.aster.registry.RouteRegistry
 import kotlin.time.Duration.Companion.seconds
 
-@ApiStatus.Internal
 internal fun Application.configureRouting() {
 	RouteRegistry.registerInternal()
 

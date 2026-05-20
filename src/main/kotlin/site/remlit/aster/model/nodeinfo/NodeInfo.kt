@@ -1,4 +1,4 @@
-package site.remlit.aster.model
+package site.remlit.aster.model.nodeinfo
 
 import kotlinx.serialization.Serializable
 

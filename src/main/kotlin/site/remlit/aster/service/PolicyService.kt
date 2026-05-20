@@ -135,6 +135,8 @@ object PolicyService : Service {
 	 * Determines if a request should be blocked based on policies
 	 *
 	 * @param host Requesting host
+	 *
+	 * @return If this request should be blocked
 	 * */
 	@JvmStatic
 	fun shouldBlock(host: String): Boolean {
@@ -149,6 +151,8 @@ object PolicyService : Service {
 	 *
 	 * @param host Requesting host
 	 * @param activity Activity being sent
+	 *
+	 * @return If this request should be blocked
 	 * */
 	@JvmStatic
 	fun shouldBlock(host: String, activity: String?): Boolean {

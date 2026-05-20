@@ -19,7 +19,7 @@ import site.remlit.aster.event.user.UserCreateEvent
 import site.remlit.aster.event.user.UserEditEvent
 import site.remlit.aster.exception.ResolverException
 import site.remlit.aster.model.Service
-import site.remlit.aster.model.WellKnown
+import site.remlit.aster.model.wellknown.WellKnown
 import site.remlit.aster.model.ap.ApImage
 import site.remlit.aster.service.*
 import site.remlit.aster.util.jsonConfig

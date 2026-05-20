@@ -44,49 +44,49 @@ internal object AdminQueueRoutes {
 
 					transaction {
 						InboxQueueEntity
-							.find { InboxQueueTable.status eq QueueStatus.PENDING }
+							.find { InboxQueueTable.status eq QueueStatus.Pending }
 							.forEach { e ->
 								inboxPending.add(e)
 							}
 						InboxQueueEntity
-							.find { InboxQueueTable.status eq QueueStatus.COMPLETED }
+							.find { InboxQueueTable.status eq QueueStatus.Completed }
 							.forEach { e ->
 								inboxCompleted.add(e)
 							}
 						InboxQueueEntity
-							.find { InboxQueueTable.status eq QueueStatus.FAILED }
+							.find { InboxQueueTable.status eq QueueStatus.Failed }
 							.forEach { e ->
 								inboxFailed.add(e)
 							}
 
 						DeliverQueueEntity
-							.find { DeliverQueueTable.status eq QueueStatus.PENDING }
+							.find { DeliverQueueTable.status eq QueueStatus.Pending }
 							.forEach { e ->
 								deliverPending.add(e)
 							}
 						DeliverQueueEntity
-							.find { DeliverQueueTable.status eq QueueStatus.COMPLETED }
+							.find { DeliverQueueTable.status eq QueueStatus.Completed }
 							.forEach { e ->
 								deliverCompleted.add(e)
 							}
 						DeliverQueueEntity
-							.find { DeliverQueueTable.status eq QueueStatus.FAILED }
+							.find { DeliverQueueTable.status eq QueueStatus.Failed }
 							.forEach { e ->
 								deliverFailed.add(e)
 							}
 
 						BackfillQueueEntity
-							.find { BackfillQueueTable.status eq QueueStatus.PENDING }
+							.find { BackfillQueueTable.status eq QueueStatus.Pending }
 							.forEach { e ->
 								backfillPending.add(e)
 							}
 						BackfillQueueEntity
-							.find { BackfillQueueTable.status eq QueueStatus.COMPLETED }
+							.find { BackfillQueueTable.status eq QueueStatus.Completed }
 							.forEach { e ->
 								backfillCompleted.add(e)
 							}
 						BackfillQueueEntity
-							.find { BackfillQueueTable.status eq QueueStatus.FAILED }
+							.find { BackfillQueueTable.status eq QueueStatus.Failed }
 							.forEach { e ->
 								backfillFailed.add(e)
 							}

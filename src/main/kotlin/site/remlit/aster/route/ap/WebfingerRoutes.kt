@@ -9,8 +9,8 @@ import org.jetbrains.exposed.v1.core.eq
 import site.remlit.aster.db.table.UserTable
 import site.remlit.aster.model.ApiException
 import site.remlit.aster.model.Configuration
-import site.remlit.aster.model.WellKnown
-import site.remlit.aster.model.WellKnownLink
+import site.remlit.aster.model.wellknown.WellKnown
+import site.remlit.aster.model.wellknown.WellKnownLink
 import site.remlit.aster.registry.RouteRegistry
 import site.remlit.aster.service.UserService
 

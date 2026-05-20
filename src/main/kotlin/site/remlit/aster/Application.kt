@@ -87,8 +87,7 @@ internal fun main(args: Array<String>) {
 	server.start(wait = true)
 }
 
-@ApiStatus.Internal
-fun Application.module() {
+internal fun Application.module() {
 	addShutdownHook {
 		ApplicationBeginShutdownEvent().call()
 		logger.info("Shutting down...")

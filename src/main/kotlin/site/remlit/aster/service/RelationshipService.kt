@@ -180,7 +180,7 @@ object RelationshipService : Service {
 		)
 
 	@JvmStatic
-	fun mapPair(pair: Pair<Relationship?, Relationship?>): Map<String, Relationship?> =
+	fun pairToMap(pair: Pair<Relationship?, Relationship?>): Map<String, Relationship?> =
 		mapOf(
 			"to" to pair.first,
 			"from" to pair.second
@@ -335,7 +335,6 @@ object RelationshipService : Service {
 	 * */
 	@JvmStatic
 	fun accept(id: String): Relationship {
-		// todo: Notifications
 		transaction {
 			RelationshipEntity.findByIdAndUpdate(id) {
 				it.pending = false
@@ -348,6 +347,14 @@ object RelationshipService : Service {
 		val from = transaction { UserEntity[new.from.id] }
 
 		if (to.isLocal())
+			NotificationService.create(
+				NotificationType.AcceptedFollow,
+				to,
+				from
+			)
+
+		// todo: determine if there's a need for this
+		if (from.isLocal())
 			NotificationService.create(
 				NotificationType.AcceptedFollow,
 				to,

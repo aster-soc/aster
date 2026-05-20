@@ -6,4 +6,5 @@ package site.remlit.aster.exception
  *
  * @since 2025.9.1.1-SNAPSHOT
  * */
+// TODO: remove this, very unneeded
 class InsertFailureException(message: String) : Exception(message)

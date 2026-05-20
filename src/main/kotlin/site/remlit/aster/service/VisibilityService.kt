@@ -57,10 +57,11 @@ object VisibilityService : Service {
 		if (to != null && to.contains(user.id))
 			return true
 
-		if (!ignoreRelationship &&
+		if (
+			!ignoreRelationship &&
 			visibility == Visibility.Followers &&
 			!RelationshipService.followExists(user.id, author.id)
-			) return false
+		) return false
 
 		return when (visibility) {
 			Visibility.Public -> true
