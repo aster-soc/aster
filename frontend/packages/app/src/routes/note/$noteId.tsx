@@ -69,7 +69,7 @@ function RouteComponent() {
                         <Container padding={"12px 12px 0 12px"}>
                             <Note data={data} detailed/>
                         </Container>
-                        <Container gap={"md"} align={"horizontal"} border={"bottom"} padding={"0 12px"}>
+                        <Container gap={"md"} align={"horizontal"} border={"topBottom"} padding={"0 12px"}>
                             <Tab
                                 selected={tab === 0}
                                 onClick={() => setTab(0)}

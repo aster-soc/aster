@@ -6,7 +6,7 @@ function Container(
     {
         gap?: "sm" | "md" | "lg" | "xl" | undefined,
         align?: 'center' | 'left' | 'right' | 'horizontal' | 'horizontalCenter' | 'horizontalRight' | 'startHorizontal',
-        border?: "top" | "bottom" | undefined,
+        border?: "top" | "bottom" | "topBottom" | undefined,
         padding?: string | undefined,
         clazz?: string,
         fill?: boolean,
