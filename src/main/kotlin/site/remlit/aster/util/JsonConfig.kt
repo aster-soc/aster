@@ -13,10 +13,13 @@ import site.remlit.aster.registry.ApTagTypeRegistry
 import kotlin.reflect.KClass
 
 /**
- * JSON Serialization configuration used for Ktor server and client
+ * JSON serialization configuration used for Ktor server and client
  * */
 var jsonConfig: Json = Json
 
+/**
+ * Configures JSON serialization
+ * */
 @OptIn(ExperimentalSerializationApi::class)
 fun setJsonConfig() {
 	jsonConfig = Json {

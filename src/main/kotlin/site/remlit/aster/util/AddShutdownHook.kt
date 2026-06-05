@@ -5,7 +5,7 @@ package site.remlit.aster.util
  *
  * @param block Block to execute
  * */
-fun addShutdownHook(block: () -> Unit) {
+fun shutdownHook(block: () -> Unit) {
 	Runtime.getRuntime().addShutdownHook(Thread {
 		Thread.currentThread().name = "ShutdownHook"
 		return@Thread block()

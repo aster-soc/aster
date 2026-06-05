@@ -6,7 +6,6 @@ import org.slf4j.Logger
 import org.slf4j.LoggerFactory
 import site.remlit.aster.route.DocumentationRoutes
 import site.remlit.aster.route.FrontendRoutes
-import site.remlit.aster.route.StreamingRoutes
 import site.remlit.aster.route.UploadRoutes
 import site.remlit.aster.route.admin.*
 import site.remlit.aster.route.ap.*
