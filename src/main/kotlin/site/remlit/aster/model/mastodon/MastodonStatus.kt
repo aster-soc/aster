@@ -42,7 +42,7 @@ data class MastodonStatus(
 	val text: String? = null
 ) {
 	companion object : EntityRenderable<MastodonStatus, NoteEntity, UserEntity>() {
-		override fun render(obj: NoteEntity, ctx: UserEntity): MastodonStatus {
+		override fun render(obj: NoteEntity, ctx: UserEntity?): MastodonStatus {
 
 			return MastodonStatus(
 				id = obj.id.toString(),
@@ -64,8 +64,8 @@ data class MastodonStatus(
 				editedAt = obj.updatedAt?.format(LocalDateTime.Formats.ISO),
 				conversationId = 0, // todo: implement
 
-				favourited = NoteService.likeExists(ctx.id.toString(), obj.id.toString()),
-				reblogged = NoteService.repeatExists(ctx.id.toString(), obj.id.toString()),
+				favourited = ctx != null && NoteService.likeExists(ctx.id.toString(), obj.id.toString()),
+				reblogged = ctx != null && NoteService.repeatExists(ctx.id.toString(), obj.id.toString()),
 				muted = false, // todo: implement
 				bookmarked = false, // todo: implement
 				pinned = false, // todo: implement

@@ -20,7 +20,7 @@ abstract class Renderable<T : Any, E : Any, C> {
 	 * @return Rendered object
 	 * @since 2026.12.1.0-SNAPSHOT
 	 * */
-	abstract fun render(obj: E, ctx: C): T
+	abstract fun render(obj: E, ctx: C?): T
 
 	/**
 	 * Iterates over a list of objects and maps them
@@ -31,6 +31,6 @@ abstract class Renderable<T : Any, E : Any, C> {
 	 * @return List of rendered objects
 	 * @since 2026.12.1.0-SNAPSHOT
 	 * */
-	open fun renderAll(list: List<E>, ctx: C): List<T> =
+	open fun renderAll(list: List<E>, ctx: C?): List<T> =
 		list.map { render(it, ctx) }
 }

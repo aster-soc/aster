@@ -26,7 +26,7 @@ abstract class EntityRenderable<
 	 * @return Rendered object
 	 * @since 2026.12.1.0-SNAPSHOT
 	 * */
-	abstract override fun render(obj: E, ctx: C): T
+	abstract override fun render(obj: E, ctx: C?): T
 
 	/**
 	 * Iterates over a list of entities and maps them
@@ -37,6 +37,6 @@ abstract class EntityRenderable<
 	 * @return List of rendered objects
 	 * @since 2026.12.1.0-SNAPSHOT
 	 * */
-	override fun renderAll(list: List<E>, ctx: C): List<T> =
+	override fun renderAll(list: List<E>, ctx: C?): List<T> =
 		list.map { render(it, ctx) }
 }
