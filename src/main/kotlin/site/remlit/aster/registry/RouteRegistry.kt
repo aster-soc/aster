@@ -5,11 +5,7 @@ import org.jetbrains.annotations.ApiStatus
 import org.slf4j.Logger
 import org.slf4j.LoggerFactory
 import site.remlit.aster.route.DocumentationRoutes
-import site.remlit.aster.route.FrontendRoutes
-import site.remlit.aster.route.UploadRoutes
-import site.remlit.aster.route.admin.*
 import site.remlit.aster.route.ap.*
-import site.remlit.aster.route.api.*
 
 /**
  * Registry for keeping track of built-in and plugin routes.
@@ -54,16 +50,6 @@ object RouteRegistry {
 	 * */
 	@ApiStatus.Internal
 	fun registerInternal() {
-		AdminDebugRoutes.register()
-		AdminIndexRoutes.register()
-		AdminInstanceRoutes.register()
-		AdminInviteRoutes.register()
-		AdminPluginRoutes.register()
-		AdminPolicyRoutes.register()
-		AdminQueueRoutes.register()
-		AdminReportRoutes.register()
-		AdminUserRoutes.register()
-
 		ApActivityRoutes.register()
 		ApNoteRoutes.register()
 		ApUserRoutes.register()
@@ -72,26 +58,6 @@ object RouteRegistry {
 		NodeInfoRoutes.register()
 		OutboxRoutes.register()
 		WebfingerRoutes.register()
-
-		DriveRoutes.register()
-		EmojiRoutes.register()
-		FollowRequestRoutes.register()
-		InviteRoutes.register()
-		LoginRoutes.register()
-		MetaRoutes.register()
-		NoteRoutes.register()
-		NotificationRoutes.register()
-		PluginRoutes.register()
-		PasswordResetRoutes.register()
-		PolicyRoutes.register()
-		RegisterRoutes.register()
-		ReportRoutes.register()
-		SearchRoutes.register()
-		TimelineRoutes.register()
-		UserRoutes.register()
-
-		FrontendRoutes.register()
-		UploadRoutes.register()
 
 		DocumentationRoutes.register()
 	}
