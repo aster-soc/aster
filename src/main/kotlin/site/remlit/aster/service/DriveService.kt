@@ -229,15 +229,15 @@ object DriveService : Service {
 	 * */
 	@JvmStatic
 	fun update(
-		driveFile: DriveFile,
+		driveFile: DriveFileEntity,
 		alt: String? = driveFile.alt,
 		sensitive: Boolean = driveFile.sensitive
-	): DriveFileEntity {
+	): DriveFileEntity? {
 		if (alt != null && alt.length > Configuration.note.maxLength.content)
 			throw IllegalArgumentException("Alt text cannot be longer than ${Configuration.note.maxLength.content}")
 
 		val updatedFile = transaction {
-			DriveFileEntity.findByIdAndUpdate(driveFile.id) {
+			DriveFileEntity.findByIdAndUpdate(driveFile.id.toString()) {
 				it.alt = alt?.ifEmpty { null }
 				it.sensitive = sensitive
 			}
