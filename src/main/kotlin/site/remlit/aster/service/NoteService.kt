@@ -29,8 +29,6 @@ import site.remlit.aster.service.ap.ApDeliverService
 import site.remlit.aster.service.ap.ApIdService
 import site.remlit.aster.service.ap.ApVisibilityService
 import site.remlit.aster.util.detached
-import site.remlit.aster.util.model.fromEntities
-import site.remlit.aster.util.model.fromEntity
 import site.remlit.aster.util.sanitizeOrNull
 import site.remlit.effekt.effect
 import site.remlit.mfmkt.MfmKt
@@ -125,18 +123,6 @@ object NoteService : Service {
 	}
 
 	/**
-	 * Get the attachments for a note
-	 *
-	 * @param ids IDs of attachments
-	 *
-	 * @return Specified attachments
-	 * */
-	@JvmStatic
-	fun getAttachments(ids: List<String>): List<DriveFileEntity> = transaction {
-		DriveService.getMany(DriveFileTable.id inList ids)
-	}
-
-	/**
 	 * Count notes
 	 *
 	 * @param where Query to find notes
@@ -180,11 +166,6 @@ object NoteService : Service {
 		if (content.length > Configuration.note.maxLength.content)
 			throw IllegalArgumentException("Content cannot be longer than ${Configuration.note.maxLength.content}")
 
-		val driveFiles = DriveService.getMany(DriveFileTable.id inList attachments.take(Configuration.note.maxAttachments))
-			.filter { it.user.id == user.id }
-
-		logger.debug("Drive files ${driveFiles.map { it.id }}")
-
 		transaction {
 			NoteEntity.new(id) {
 				this.apId = ApIdService.renderNoteApId(id)
@@ -192,7 +173,6 @@ object NoteService : Service {
 				this.cw = if (cw != null) SanitizerService.sanitize(cw) else null
 				this.content = SanitizerService.sanitize(content)
 				this.visibility = visibility
-				this.attachments = driveFiles.map { it.id.toString() }
 
 				if (replyingTo != null) {
 					val replyingTo = getById(replyingTo)
@@ -603,8 +583,7 @@ object NoteService : Service {
 			if (it.note.replyingTo != null)
 				transaction { mentionedUsers.add(UserEntity[it.note.replyingTo!!.user.id]) }
 
-			if (it.note.to != null)
-				it.note.to!!.forEach { to -> mentionedUsers.add(UserEntity[to]) }
+			it.note.to.forEach { to -> mentionedUsers.add(UserEntity[to]) }
 
 			val author = it.note.user
 

@@ -4,8 +4,6 @@ import org.jetbrains.exposed.v1.core.*
 import org.jetbrains.exposed.v1.jdbc.selectAll
 import org.jetbrains.exposed.v1.jdbc.transactions.transaction
 import site.remlit.aster.common.model.Relationship
-import site.remlit.aster.common.model.RelationshipPair
-import site.remlit.aster.common.model.User
 import site.remlit.aster.common.model.type.NotificationType
 import site.remlit.aster.common.model.type.RelationshipType
 import site.remlit.aster.db.entity.RelationshipEntity
@@ -15,6 +13,7 @@ import site.remlit.aster.db.table.UserTable
 import site.remlit.aster.event.relationship.RelationshipCreateEvent
 import site.remlit.aster.event.relationship.RelationshipDeleteEvent
 import site.remlit.aster.model.Configuration
+import site.remlit.aster.model.RelationshipPair
 import site.remlit.aster.model.Service
 import site.remlit.aster.model.ap.ApIdOrObject
 import site.remlit.aster.model.ap.activity.ApAcceptActivity
@@ -22,8 +21,6 @@ import site.remlit.aster.model.ap.activity.ApFollowActivity
 import site.remlit.aster.model.ap.activity.ApRejectActivity
 import site.remlit.aster.service.ap.ApDeliverService
 import site.remlit.aster.service.ap.ApIdService
-import site.remlit.aster.util.model.fromEntities
-import site.remlit.aster.util.model.fromEntity
 
 /**
  * Service for managing user relationships.
@@ -288,7 +285,7 @@ object RelationshipService : Service {
 				NotificationType.Follow,
 				to,
 				from,
-				relationship
+				relationship = relationship
 			)
 
 			RelationshipCreateEvent(relationship).call()
@@ -326,7 +323,7 @@ object RelationshipService : Service {
 	 * @return Updated relationship
 	 * */
 	@JvmStatic
-	fun accept(id: String): Relationship {
+	fun accept(id: String): RelationshipEntity {
 		transaction {
 			RelationshipEntity.findByIdAndUpdate(id) {
 				it.pending = false
@@ -356,7 +353,7 @@ object RelationshipService : Service {
 		if (to.isLocal() && !from.isLocal() && new.activityId != null)
 			ApDeliverService.deliver<ApAcceptActivity>(
 				ApAcceptActivity(
-					ApIdService.renderFollowAcceptApId(new.id),
+					ApIdService.renderFollowAcceptApId(new.id.toString()),
 					actor = to.apId,
 					`object` = ApIdOrObject.Id(new.activityId!!)
 				),
@@ -375,8 +372,8 @@ object RelationshipService : Service {
 	 * @return Updated relationship
 	 * */
 	@JvmStatic
-	fun acceptByApId(apId: String): Relationship = accept(
-		get(RelationshipTable.activityId eq apId)?.id
+	fun acceptByApId(apId: String): RelationshipEntity = accept(
+		get(RelationshipTable.activityId eq apId)?.id?.toString()
 			?: throw IllegalArgumentException("Relationship not found")
 	)
 
@@ -392,7 +389,7 @@ object RelationshipService : Service {
 		if (old.to.isLocal() && !old.from.isLocal() && old.activityId != null)
 			ApDeliverService.deliver<ApRejectActivity>(
 				ApRejectActivity(
-					ApIdService.renderFollowRejectApId(old.id),
+					ApIdService.renderFollowRejectApId(old.id.toString()),
 					actor = old.to.apId,
 					`object` = ApIdOrObject.Id(old.activityId!!)
 				),

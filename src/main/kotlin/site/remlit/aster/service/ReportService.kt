@@ -17,8 +17,6 @@ import site.remlit.aster.event.report.ReportResolveEvent
 import site.remlit.aster.exception.InsertFailureException
 import site.remlit.aster.model.Configuration
 import site.remlit.aster.model.Service
-import site.remlit.aster.util.model.fromEntities
-import site.remlit.aster.util.model.fromEntity
 
 /**
  * Service for managing reports
@@ -55,14 +53,10 @@ object ReportService : Service {
 	 * @return Report
 	 * */
 	@JvmStatic
-	fun get(where: Op<Boolean>): Report? = transaction {
-		val entity = ReportEntity
+	fun get(where: Op<Boolean>): ReportEntity? = transaction {
+		ReportEntity
 			.find { where }
 			.singleOrNull()
-
-		if (entity != null)
-			Report.fromEntity(entity)
-		else null
 	}
 
 	/**
@@ -73,7 +67,7 @@ object ReportService : Service {
 	 * @return Report
 	 * */
 	@JvmStatic
-	fun getById(id: String): Report? = get(ReportTable.id eq id)
+	fun getById(id: String): ReportEntity? = get(ReportTable.id eq id)
 
 	/**
 	 * Get reports
@@ -89,8 +83,8 @@ object ReportService : Service {
 		where: Op<Boolean>,
 		take: Int = Configuration.timeline.defaultObjects,
 		offset: Long = 0
-	): List<Report> = transaction {
-		val entities = ReportTable
+	): List<ReportEntity> = transaction {
+		ReportTable
 			.join(senderAlias, JoinType.INNER, ReportTable.sender, senderAlias[UserTable.id])
 			.join(userAlias, JoinType.LEFT, ReportTable.user, userAlias[UserTable.id])
 			.join(resolvedByAlias, JoinType.LEFT, ReportTable.resolvedBy, resolvedByAlias[UserTable.id])
@@ -101,10 +95,6 @@ object ReportService : Service {
 			.sortedByDescending { it.createdAt }
 			.take(take)
 			.toList()
-
-		if (!entities.isEmpty())
-			Report.fromEntities(entities)
-		else listOf()
 	}
 
 	/**
@@ -137,13 +127,13 @@ object ReportService : Service {
 		comment: String? = null,
 		noteId: String? = null,
 		userId: String? = null,
-	): Report {
+	): ReportEntity {
 		if (noteId == null && userId == null)
 			throw IllegalArgumentException("A user or a note must be specified")
 
 		val id = IdentifierService.generate()
 
-		transaction {
+		return transaction {
 			ReportEntity.new(id) {
 				this.sender = sender
 				this.comment = comment
@@ -151,8 +141,6 @@ object ReportService : Service {
 				this.user = if (userId != null) UserEntity[userId] else null
 			}
 		}
-
-		return getById(id) ?: throw InsertFailureException("Failed to create report")
 	}
 
 	/**
@@ -167,7 +155,7 @@ object ReportService : Service {
 	fun resolve(
 		resolvedBy: UserEntity,
 		report: String,
-	): Report {
+	): ReportEntity {
 		val report = getById(report)
 			?: throw IllegalArgumentException("Report not found")
 
@@ -175,13 +163,13 @@ object ReportService : Service {
 			throw IllegalArgumentException("Report already resolved")
 
 		transaction {
-			ReportEntity.findByIdAndUpdate(report.id) {
+			ReportEntity.findByIdAndUpdate(report.id.toString()) {
 				it.resolvedBy = resolvedBy
 				it.updatedAt = TimeService.now()
 			}
 		}
 
-		val resolved = getById(report.id)
+		val resolved = getById(report.id.toString())
 			?: throw IllegalArgumentException("Report not found")
 
 		ReportResolveEvent(resolved).call()

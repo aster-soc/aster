@@ -14,7 +14,6 @@ import site.remlit.aster.db.table.PolicyTable
 import site.remlit.aster.event.policy.PolicyCreateEvent
 import site.remlit.aster.model.Configuration
 import site.remlit.aster.model.Service
-import site.remlit.aster.util.model.fromEntity
 
 /**
  * Service for managing federation policies.
@@ -114,22 +113,13 @@ object PolicyService : Service {
 		type: PolicyType,
 		host: String,
 		content: String? = null,
-	): PolicyEntity {
-		val id = IdentifierService.generate()
-
-		transaction {
-			PolicyEntity.new(id) {
+	): PolicyEntity = transaction {
+			PolicyEntity.new(IdentifierService.generate()) {
 				this.type = type
 				this.host = host
 				this.content = content
 			}
 		}
-
-        val policy = getById(id)!!
-        PolicyCreateEvent(Policy.fromEntity(policy)).call()
-
-		return policy
-	}
 
 	/**
 	 * Determines if a request should be blocked based on policies

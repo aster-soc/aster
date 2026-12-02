@@ -7,9 +7,6 @@ import org.jetbrains.exposed.v1.core.eq
 import org.jetbrains.exposed.v1.dao.load
 import org.jetbrains.exposed.v1.jdbc.selectAll
 import org.jetbrains.exposed.v1.jdbc.transactions.transaction
-import site.remlit.aster.common.model.Note
-import site.remlit.aster.common.model.Notification
-import site.remlit.aster.common.model.Relationship
 import site.remlit.aster.common.model.type.NotificationType
 import site.remlit.aster.db.entity.NoteEntity
 import site.remlit.aster.db.entity.NotificationEntity
@@ -23,8 +20,6 @@ import site.remlit.aster.event.notification.NotificationCreateEvent
 import site.remlit.aster.event.notification.NotificationDeleteEvent
 import site.remlit.aster.model.Configuration
 import site.remlit.aster.model.Service
-import site.remlit.aster.util.model.fromEntities
-import site.remlit.aster.util.model.fromEntity
 
 /**
  * Service for managing notifications.
