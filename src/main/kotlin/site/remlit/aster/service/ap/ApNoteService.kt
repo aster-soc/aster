@@ -65,7 +65,7 @@ object ApNoteService : Service {
 		}
 
 		CoroutineScope(Dispatchers.Default).launch { InstanceService.resolve(Url(apId).host) }
-		val resolveResponse = ResolverService.resolveSigned(apId, user = user)
+		val resolveResponse = ResolverService.resolveSigned(apId, userId = user)
 
 		if (resolveResponse != null && existingNote == null)
 			return register(toNote(resolveResponse, depth = depth + 1) ?: return null)

@@ -7,6 +7,7 @@ import kotlinx.coroutines.launch
 
 val detachedScope = CoroutineScope(Dispatchers.Default + CoroutineName("Detached"))
 
+// todo: this likely needs to be rethought
 /**
  * Launch a detached task
  *

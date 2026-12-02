@@ -7,6 +7,7 @@ import org.jetbrains.exposed.v1.jdbc.transactions.transaction
 import site.remlit.aster.common.model.User
 import site.remlit.aster.common.model.type.RoleType
 import site.remlit.aster.db.entity.RoleEntity
+import site.remlit.aster.db.entity.UserEntity
 import site.remlit.aster.db.table.RoleTable
 import site.remlit.aster.db.table.UserTable
 import site.remlit.aster.model.Configuration
@@ -120,17 +121,14 @@ object RoleService : Service {
 	 * @return List of users with a role of a certain type
 	 * */
 	@JvmStatic
-	fun getUsersOfType(type: RoleType): List<User> {
+	fun getUsersOfType(type: RoleType): List<UserEntity> {
 		val rolesOfType = getMany(RoleTable.type eq type)
 
-		val usersOfType = mutableListOf<User>()
+		val usersOfType = mutableListOf<UserEntity>()
 
 		rolesOfType.forEach {
 			UserService.getMany(UserTable.roles arrayContains listOf(it.id)).forEach { userEntity ->
-				val user = User.fromEntity(userEntity)
-
-				if (!usersOfType.contains(user))
-					usersOfType.add(user)
+				if (!usersOfType.contains(userEntity)) usersOfType.add(userEntity)
 			}
 		}
 

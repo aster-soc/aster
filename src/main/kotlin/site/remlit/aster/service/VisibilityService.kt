@@ -1,8 +1,8 @@
 package site.remlit.aster.service
 
 import site.remlit.aster.common.model.User
-import site.remlit.aster.common.model.Visibility
 import site.remlit.aster.model.Service
+import site.remlit.aster.model.mastodon.MastodonVisibility
 import site.remlit.aster.util.model.fromEntity
 
 /**
@@ -25,7 +25,7 @@ object VisibilityService : Service {
 	 * */
 	@JvmStatic
 	fun canISee(
-		visibility: Visibility,
+		visibility: MastodonVisibility,
 		author: String,
 		to: List<String>? = null,
 		user: String? = null,
@@ -34,7 +34,7 @@ object VisibilityService : Service {
 		if (author == user)
 			return true
 
-		if (user == null && (visibility == Visibility.Unlisted || visibility == Visibility.Public))
+		if (user == null && (visibility ==  MastodonVisibility.Unlisted || visibility == MastodonVisibility.Public))
 			return true
 		
 		if (user == null)
@@ -59,15 +59,15 @@ object VisibilityService : Service {
 
 		if (
 			!ignoreRelationship &&
-			visibility == Visibility.Followers &&
+			visibility == MastodonVisibility.Private &&
 			!RelationshipService.followExists(user.id, author.id)
 		) return false
 
 		return when (visibility) {
-			Visibility.Public -> true
-			Visibility.Unlisted -> true
-			Visibility.Followers -> true
-			Visibility.Direct -> false
+			MastodonVisibility.Public -> true
+			MastodonVisibility.Unlisted -> true
+			MastodonVisibility.Private -> true
+			MastodonVisibility.Direct -> false
 		}
 	}
 }

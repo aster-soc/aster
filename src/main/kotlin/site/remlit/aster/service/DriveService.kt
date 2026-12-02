@@ -48,15 +48,11 @@ object DriveService : Service {
 	 * @return Found drive file, if any
 	 * */
 	@JvmStatic
-	fun get(where: Op<Boolean>): DriveFile? = transaction {
-		val driveFile = DriveFileEntity
+	fun get(where: Op<Boolean>): DriveFileEntity? = transaction {
+		DriveFileEntity
 			.find { where }
 			.singleOrNull()
 			?.load(DriveFileEntity::user)
-
-		if (driveFile != null)
-			DriveFile.fromEntity(driveFile)
-		else null
 	}
 
 	/**
@@ -67,7 +63,7 @@ object DriveService : Service {
 	 * @return Found drive file, if any
 	 * */
 	@JvmStatic
-	fun getById(id: String): DriveFile? = get(DriveFileTable.id eq id)
+	fun getById(id: String): DriveFileEntity? = get(DriveFileTable.id eq id)
 
 	/**
 	 * Get a drive file by source.
@@ -77,7 +73,7 @@ object DriveService : Service {
 	 * @return Found drive file, if any
 	 * */
 	@JvmStatic
-	fun getBySrc(src: String): DriveFile? = get(DriveFileTable.src eq src)
+	fun getBySrc(src: String): DriveFileEntity? = get(DriveFileTable.src eq src)
 
 	/**
 	 * Get many drive files.
@@ -93,8 +89,8 @@ object DriveService : Service {
 		where: Op<Boolean>,
 		take: Int = Configuration.timeline.defaultObjects,
 		offset: Long = 0
-	): List<DriveFile> = transaction {
-		val driveFiles = (DriveFileTable innerJoin UserTable)
+	): List<DriveFileEntity> = transaction {
+		(DriveFileTable innerJoin UserTable)
 			.selectAll()
 			.where { where }
 			.offset(offset)
@@ -102,10 +98,6 @@ object DriveService : Service {
 			.sortedByDescending { it.createdAt }
 			.take(take)
 			.toList()
-
-		if (!driveFiles.isEmpty())
-			DriveFile.fromEntities(driveFiles)
-		else listOf()
 	}
 
 	/**
@@ -139,7 +131,7 @@ object DriveService : Service {
 		type: ContentType,
 		path: Path,
 		alt: String? = null,
-	): DriveFile =
+	): DriveFileEntity =
 		transaction {
 			val id = IdentifierService.generate()
 
@@ -175,7 +167,7 @@ object DriveService : Service {
 		type: ContentType,
 		url: Url,
 		alt: String? = null,
-	): DriveFile =
+	): DriveFileEntity =
 		transaction {
 			val id = IdentifierService.generate()
 
@@ -206,9 +198,8 @@ object DriveService : Service {
 
 		// TODO: Delete file, if local
 
-		DriveFileDeleteEvent(DriveFile.fromEntity(entity)).call()
-
 		entity.delete()
+		DriveFileDeleteEvent(DriveFile.fromEntity(entity)).call()
 	}
 
 	/**
@@ -241,28 +232,26 @@ object DriveService : Service {
 		driveFile: DriveFile,
 		alt: String? = driveFile.alt,
 		sensitive: Boolean = driveFile.sensitive
-	): DriveFile {
+	): DriveFileEntity {
 		if (alt != null && alt.length > Configuration.note.maxLength.content)
 			throw IllegalArgumentException("Alt text cannot be longer than ${Configuration.note.maxLength.content}")
 
-		transaction {
+		val updatedFile = transaction {
 			DriveFileEntity.findByIdAndUpdate(driveFile.id) {
 				it.alt = alt?.ifEmpty { null }
 				it.sensitive = sensitive
 			}
 		}
 
-		val newFile = getById(driveFile.id)!!
+		DriveFileEditEvent(updatedFile).call()
 
-		DriveFileEditEvent(newFile).call()
-
-		if (newFile.user.isLocal()) {
+		if (updatedFile != null && updatedFile.user.isLocal()) {
 			val notes = NoteService.getMany(
 				NoteTable.attachments arrayContains listOf(driveFile.id) and
-					(NoteTable.user eq newFile.user.id)
+					(NoteTable.user eq updatedFile.user.id)
 			)
 
-			val user = transaction { UserEntity[newFile.user.id] }
+			val user = transaction { UserEntity[updatedFile.user.id] }
 
 			if (!notes.isEmpty()) {
 				notes.forEach {
@@ -282,7 +271,7 @@ object DriveService : Service {
 			}
 		}
 
-		return newFile
+		return updatedFile
 	}
 
 	/**

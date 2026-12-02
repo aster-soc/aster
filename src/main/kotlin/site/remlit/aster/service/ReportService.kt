@@ -126,8 +126,8 @@ object ReportService : Service {
 	 *
 	 * @param sender Sender of the report
 	 * @param comment Comment left by sender
-	 * @param note ID of note being reported
-	 * @param user ID of user being reported
+	 * @param noteId ID of note being reported
+	 * @param userId ID of user being reported
 	 *
 	 * @return Created report
 	 * */
@@ -135,10 +135,10 @@ object ReportService : Service {
 	fun create(
 		sender: UserEntity,
 		comment: String? = null,
-		note: String? = null,
-		user: String? = null,
+		noteId: String? = null,
+		userId: String? = null,
 	): Report {
-		if (note == null && user == null)
+		if (noteId == null && userId == null)
 			throw IllegalArgumentException("A user or a note must be specified")
 
 		val id = IdentifierService.generate()
@@ -147,8 +147,8 @@ object ReportService : Service {
 			ReportEntity.new(id) {
 				this.sender = sender
 				this.comment = comment
-				this.note = if (note != null) NoteEntity[note] else null
-				this.user = if (user != null) UserEntity[user] else null
+				this.note = if (noteId != null) NoteEntity[noteId] else null
+				this.user = if (userId != null) UserEntity[userId] else null
 			}
 		}
 

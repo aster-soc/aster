@@ -53,18 +53,14 @@ object RelationshipService : Service {
 	 * @return Relationship, if any
 	 * */
 	@JvmStatic
-	fun get(where: Op<Boolean>): Relationship? = transaction {
-		val relationship = RelationshipTable
+	fun get(where: Op<Boolean>): RelationshipEntity? = transaction {
+		RelationshipTable
 			.join(userToAlias, JoinType.INNER, RelationshipTable.to, userToAlias[UserTable.id])
 			.join(userFromAlias, JoinType.INNER, RelationshipTable.from, userFromAlias[UserTable.id])
 			.selectAll()
 			.where { where }
 			.let { RelationshipEntity.wrapRows(it) }
 			.singleOrNull()
-
-		if (relationship != null)
-			Relationship.fromEntity(relationship)
-		else null
 	}
 
 	/**
@@ -110,8 +106,8 @@ object RelationshipService : Service {
 		where: Op<Boolean>,
 		take: Int = Configuration.timeline.defaultObjects,
 		offset: Long = 0
-	): List<Relationship> = transaction {
-		val entities = RelationshipTable
+	): List<RelationshipEntity> = transaction {
+		RelationshipTable
 			.join(userToAlias, JoinType.INNER, RelationshipTable.to, userToAlias[UserTable.id])
 			.join(userFromAlias, JoinType.INNER, RelationshipTable.from, userFromAlias[UserTable.id])
 			.selectAll()
@@ -121,10 +117,6 @@ object RelationshipService : Service {
 			.sortedByDescending { it.createdAt }
 			.take(take)
 			.toList()
-
-		if (!entities.isEmpty())
-			Relationship.fromEntities(entities)
-		else listOf()
 	}
 
 	/**
@@ -150,7 +142,7 @@ object RelationshipService : Service {
 	 * @return Following users
 	 * */
 	@JvmStatic
-	fun getFollowers(user: UserEntity): List<User> =
+	fun getFollowers(user: UserEntity): List<UserEntity> =
 		getMany(userToAlias[UserTable.id] eq user.id).map { it.from }
 
 	/**
@@ -161,7 +153,7 @@ object RelationshipService : Service {
 	 * @return Followed users
 	 * */
 	@JvmStatic
-	fun getFollowing(user: UserEntity): List<User> =
+	fun getFollowing(user: UserEntity): List<UserEntity> =
 		getMany(userFromAlias[UserTable.id] eq user.id).map { it.to }
 
 	/**
@@ -302,7 +294,7 @@ object RelationshipService : Service {
 			RelationshipCreateEvent(relationship).call()
 
 			if (!to.locked && followId != null)
-				accept(relationship.id)
+				accept(relationship.id.toString())
 		}
 
 		return getPair(to.id.toString(), from.id.toString())

@@ -10,7 +10,6 @@ import org.jetbrains.annotations.ApiStatus
 import org.jetbrains.exposed.v1.jdbc.transactions.transaction
 import site.remlit.aster.common.model.type.RoleType
 import site.remlit.aster.db.entity.UserEntity
-import site.remlit.aster.event.auth.AuthTokenUseEvent
 import site.remlit.aster.model.ApiException
 import site.remlit.aster.model.ap.ApValidationException
 import site.remlit.aster.service.AuthService
@@ -108,9 +107,6 @@ private fun internalAuth(
 				}
 			}
 		}
-
-		// todo: remove. it's unlikely this will ever be needed and use cases are probably excessive anyway
-        if (authEntity != null) AuthTokenUseEvent(authEntity).call()
 	}
 }
 

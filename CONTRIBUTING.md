@@ -1,5 +1,9 @@
 # Contributing
 
+## 2027 Mastodon API Pivot
+- Everything in the `common` module is being phased out
+- Services MUST strictly use Exposed entities OR Mastodon renders
+
 ## Code Style
 
 Make sure your editor is following the `.editorconfig` so you don't have to worry about spacing and tabs.

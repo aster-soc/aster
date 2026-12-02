@@ -6,6 +6,7 @@ import org.jetbrains.exposed.v1.core.and
 import org.jetbrains.exposed.v1.core.eq
 import site.remlit.aster.common.model.Note
 import site.remlit.aster.common.model.Visibility
+import site.remlit.aster.db.entity.NoteEntity
 import site.remlit.aster.db.table.UserTable
 import site.remlit.aster.model.ap.tag.ApMentionTag
 import site.remlit.aster.service.UserService
@@ -47,7 +48,7 @@ data class ApNote(
 
 ) : ApObjectWithContext() {
 	companion object {
-		fun fromEntity(note: Note): ApNote {
+		fun fromEntity(note: NoteEntity): ApNote {
 			val (to, cc) = ApVisibilityService.visibilityToCc(
 				note.visibility,
 				followersUrl = null,
