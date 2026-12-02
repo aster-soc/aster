@@ -3,7 +3,7 @@ package site.remlit.aster.util.model
 import org.jetbrains.exposed.v1.core.eq
 import org.jetbrains.exposed.v1.jdbc.transactions.transaction
 import site.remlit.aster.common.model.*
-import site.remlit.aster.common.util.toLocalInstant
+import site.remlit.aster.util.toLocalInstant
 import site.remlit.aster.db.entity.NoteEntity
 import site.remlit.aster.db.entity.NoteLikeEntity
 import site.remlit.aster.db.table.NoteLikeTable

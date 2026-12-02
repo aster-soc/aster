@@ -10,7 +10,7 @@ import kotlinx.datetime.toInstant
 import kotlinx.datetime.toKotlinLocalDateTime
 import org.slf4j.Logger
 import org.slf4j.LoggerFactory
-import site.remlit.aster.common.util.orNull
+import site.remlit.aster.util.orNull
 import site.remlit.aster.db.entity.UserEntity
 import site.remlit.aster.model.Configuration
 import site.remlit.aster.model.Service

@@ -1,4 +1,4 @@
-package site.remlit.aster.common.util
+package site.remlit.aster.util
 
 inline fun <T> orNull(block: () -> T): T? = try {
 	block()

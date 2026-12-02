@@ -2,7 +2,7 @@ package site.remlit.aster.util.model
 
 import site.remlit.aster.common.model.Relationship
 import site.remlit.aster.common.model.User
-import site.remlit.aster.common.util.toLocalInstant
+import site.remlit.aster.util.toLocalInstant
 import site.remlit.aster.db.entity.RelationshipEntity
 
 fun Relationship.Companion.fromEntity(entity: RelationshipEntity) = Relationship(

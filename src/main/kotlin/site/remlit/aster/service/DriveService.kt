@@ -10,7 +10,7 @@ import org.jetbrains.exposed.v1.jdbc.select
 import org.jetbrains.exposed.v1.jdbc.selectAll
 import org.jetbrains.exposed.v1.jdbc.transactions.transaction
 import site.remlit.aster.common.model.DriveFile
-import site.remlit.aster.common.util.orNull
+import site.remlit.aster.util.orNull
 import site.remlit.aster.db.entity.DriveFileEntity
 import site.remlit.aster.db.entity.UserEntity
 import site.remlit.aster.db.table.DriveFileTable

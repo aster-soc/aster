@@ -1,7 +1,7 @@
 package site.remlit.aster.util.model
 
 import site.remlit.aster.common.model.Emoji
-import site.remlit.aster.common.util.toLocalInstant
+import site.remlit.aster.util.toLocalInstant
 import site.remlit.aster.db.entity.EmojiEntity
 
 fun Emoji.Companion.fromEntity(entity: EmojiEntity): Emoji =

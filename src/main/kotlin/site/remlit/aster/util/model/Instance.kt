@@ -1,7 +1,7 @@
 package site.remlit.aster.util.model
 
 import site.remlit.aster.common.model.Instance
-import site.remlit.aster.common.util.toLocalInstant
+import site.remlit.aster.util.toLocalInstant
 import site.remlit.aster.db.entity.InstanceEntity
 
 fun Instance.Companion.fromEntity(entity: InstanceEntity): Instance = Instance(
