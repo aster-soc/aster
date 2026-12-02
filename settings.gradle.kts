@@ -1,7 +1,7 @@
 rootProject.name = "aster"
-gradle.extra.set("rootVersion", "2026.4.1.0-SNAPSHOT")
-gradle.extra.set("repository", "https://git.gay/aster/aster")
-gradle.extra.set("issueTracker", "https://git.gay/aster/aster/issues")
+gradle.extra.set("rootVersion", "2026.12.1.0-SNAPSHOT")
+gradle.extra.set("repository", "https://github.com/aster-soc/aster")
+gradle.extra.set("issueTracker", "https://github.com/aster-soc/aster/issues")
 
 pluginManagement {
 	plugins {

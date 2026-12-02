@@ -356,6 +356,26 @@ object NoteService : Service {
         return newNote
     }
 
+	@JvmStatic
+	fun repeatExists(
+		userId: String,
+		noteId: String
+	): Boolean =
+		transaction {
+			NoteEntity.find { NoteTable.repeat eq noteId and (NoteLikeTable.user eq userId) }
+				.singleOrNull() != null
+		}
+
+	@JvmStatic
+	fun likeExists(
+		userId: String,
+		noteId: String
+	): Boolean =
+		transaction {
+			NoteLikeEntity.find { NoteLikeTable.note eq noteId and (NoteLikeTable.user eq userId) }
+				.singleOrNull() != null
+		}
+
 	/**
 	 * Like a note as a user, or removes a like if it's already there
 	 *
@@ -377,20 +397,10 @@ object NoteService : Service {
 		if (!VisibilityService.canISee(note.visibility, note.user.id, note.to, user.id))
 			throw IllegalArgumentException("Note not found")
 
-		val existing = transaction {
-			NoteLikeEntity
-				.find {
-					NoteLikeTable.note eq note.id and
-							(NoteLikeTable.user eq user.id)
-				}
-				.singleOrNull()
-		}
-
-		if (existing != null && toggle) {
+		val exists = likeExists(user.id, noteId)
+		if (exists && toggle)
 			unlike(user, noteId)
-		}
-
-		if (existing != null) return
+		if (exists) return
 
 		val likeId = IdentifierService.generate()
 

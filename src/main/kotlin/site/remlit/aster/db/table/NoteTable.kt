@@ -5,6 +5,7 @@ import org.jetbrains.exposed.v1.core.dao.id.IdTable
 import org.jetbrains.exposed.v1.datetime.CurrentDateTime
 import org.jetbrains.exposed.v1.datetime.datetime
 import site.remlit.aster.common.model.Visibility
+import site.remlit.aster.model.mastodon.MastodonVisibility
 import site.remlit.aster.util.TEXT_LONG
 import site.remlit.aster.util.TEXT_MEDIUM
 import site.remlit.aster.util.TEXT_TINY
@@ -26,7 +27,7 @@ object NoteTable : IdTable<String>("note") {
 	val content = varchar("content", length = TEXT_LONG)
 		.index().nullable()
 
-	val visibility = enumeration("visibility", Visibility::class)
+	val visibility = enumeration("visibility", MastodonVisibility::class)
 
 	val to = array<String>("to")
 		.default(listOf())
