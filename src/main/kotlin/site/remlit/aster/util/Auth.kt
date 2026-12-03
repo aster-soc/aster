@@ -8,9 +8,8 @@ import io.ktor.util.*
 import kotlinx.coroutines.runBlocking
 import org.jetbrains.annotations.ApiStatus
 import org.jetbrains.exposed.v1.jdbc.transactions.transaction
-import site.remlit.aster.common.model.type.RoleType
+import site.remlit.aster.model.type.RoleType
 import site.remlit.aster.db.entity.UserEntity
-import site.remlit.aster.event.auth.AuthTokenUseEvent
 import site.remlit.aster.model.ApiException
 import site.remlit.aster.model.ap.ApValidationException
 import site.remlit.aster.service.AuthService
@@ -22,7 +21,14 @@ val authenticatedUserKey = AttributeKey<UserEntity>("authenticatedUser")
 val authenticatedUserRoleKey = AttributeKey<RoleType>("authenticatedUserRole")
 val authorizedFetchUserKey = AttributeKey<UserEntity>("authorizedFetchUser")
 
+/**
+ * Get the user associated with this request.
+ * */
 fun ApplicationCall.user() = attributes[authenticatedUserKey]
+
+/**
+ * Get the user associated with this request or return null.
+ * */
 fun ApplicationCall.userOrNull() = attributes.getOrNull(authenticatedUserKey)
 
 
@@ -54,21 +60,15 @@ private fun internalAuth(
 			else null
 		}
 
-		if (viewer != null && viewer.activated && !viewer.suspended) {
-			attributes.put(
-				authorizedFetchUserKey,
-				viewer
-			)
-		}
+		if (viewer != null && viewer.activated && !viewer.suspended)
+			attributes[authorizedFetchUserKey] = viewer
 	} else {
 		val authHeader = request.headers["Authorization"]
 		val authCookie = request.cookies["AsAuthorization"]
 		val token = authHeader?.replace("Bearer ", "") ?: authCookie
 
 		val authEntity = if (optional && token != null) {
-			AuthService.getByToken(
-				token
-			)
+			AuthService.getByToken(token)
 		} else if (!optional) {
 			AuthService.getByToken(
 				token ?: throw ApiException(
@@ -79,23 +79,15 @@ private fun internalAuth(
                 HttpStatusCode.Unauthorized,
                 "Authentication failed"
             )
-		} else {
-			null
-		}
+		} else null
 
 		val user = transaction { authEntity?.user }
 
 		if (user != null && user.activated && !user.suspended) {
-			attributes.put(
-				authenticatedUserKey,
-				user
-			)
+			attributes[authenticatedUserKey] = user
 
 			val highestRole = RoleService.getUserHighestRole(user.id.toString()) ?: RoleType.Normal
-			attributes.put(
-				authenticatedUserRoleKey,
-				highestRole
-			)
+			attributes[authenticatedUserRoleKey] = highestRole
 
 			if (requiredRole != null) {
 				when (requiredRole) {
@@ -115,8 +107,6 @@ private fun internalAuth(
 				}
 			}
 		}
-
-        if (authEntity != null) AuthTokenUseEvent(authEntity).call()
 	}
 }
 
@@ -143,20 +133,23 @@ fun Route.authentication(
 ): Route {
 	val authRoute = createChild(AuthRouteSelector())
 
-	if (!required) {
-		authRoute.install(AuthOptional)
-	} else {
+	if (!required) authRoute.install(AuthOptional)
+	else {
 		when (role) {
 			RoleType.Admin -> authRoute.install(AuthRequiredAdmin)
 			RoleType.Mod -> authRoute.install(AuthRequiredMod)
 			else -> authRoute.install(AuthRequired)
 		}
 	}
+
 	authRoute.route()
 
 	return authRoute
 }
 
+/**
+ * Ktor plugin that collects auth information if present, but doesn't require it.
+ * */
 private val AuthOptional = createRouteScopedPlugin("authOptional") {
 	onCall { call ->
 		internalAuth(
@@ -167,6 +160,9 @@ private val AuthOptional = createRouteScopedPlugin("authOptional") {
 	}
 }
 
+/**
+ * Ktor plugin that requires auth for the route to complete.
+ * */
 private val AuthRequired = createRouteScopedPlugin("authRequired") {
 	onCall { call ->
 		internalAuth(
@@ -177,6 +173,9 @@ private val AuthRequired = createRouteScopedPlugin("authRequired") {
 	}
 }
 
+/**
+ * Ktor plugin that requires auth of an admin user for the route to complete.
+ * */
 private val AuthRequiredAdmin = createRouteScopedPlugin("authRequiredAdmin") {
 	onCall { call ->
 		internalAuth(
@@ -188,6 +187,9 @@ private val AuthRequiredAdmin = createRouteScopedPlugin("authRequiredAdmin") {
 	}
 }
 
+/**
+ * Ktor plugin that requires auth of a mod user for the route to complete.
+ * */
 private val AuthRequiredMod = createRouteScopedPlugin("authRequiredMod") {
 	onCall { call ->
 		internalAuth(
@@ -228,6 +230,9 @@ fun Route.authorizedFetch(
 }
 
 
+/**
+ * Ktor plugin that requires a signed request for the route to complete.
+ * */
 private val AuthRequiredAuthorizedFetch = createRouteScopedPlugin("authRequiredAuthorizedFetch") {
 	onCall { call ->
 		internalAuth(
@@ -239,6 +244,9 @@ private val AuthRequiredAuthorizedFetch = createRouteScopedPlugin("authRequiredA
 	}
 }
 
+/**
+ * Ktor plugin that collects signature information but does not require it.
+ * */
 private val AuthOptionalAuthorizedFetch = createRouteScopedPlugin("authOptionalAuthorizedFetch") {
 	onCall { call ->
 		internalAuth(

@@ -7,14 +7,11 @@ import org.jetbrains.exposed.v1.core.or
 import org.jetbrains.exposed.v1.jdbc.transactions.transaction
 import org.slf4j.Logger
 import org.slf4j.LoggerFactory
-import site.remlit.aster.common.model.Policy
-import site.remlit.aster.common.model.type.PolicyType
+import site.remlit.aster.model.type.PolicyType
 import site.remlit.aster.db.entity.PolicyEntity
 import site.remlit.aster.db.table.PolicyTable
-import site.remlit.aster.event.policy.PolicyCreateEvent
 import site.remlit.aster.model.Configuration
 import site.remlit.aster.model.Service
-import site.remlit.aster.util.model.fromEntity
 
 /**
  * Service for managing federation policies.
@@ -101,24 +98,6 @@ object PolicyService : Service {
 	}
 
 	/**
-	 * Reduce a list of policies to their hosts
-	 *
-	 * @param policies List of policies to reduce
-	 *
-	 * @return List of hosts
-	 * */
-	@JvmStatic
-	fun reducePoliciesToHost(policies: List<PolicyEntity>): List<String> {
-		val reducedHosts: MutableList<String> = mutableListOf()
-
-		for (policy in policies) {
-			reducedHosts.add(policy.host)
-		}
-
-		return reducedHosts
-	}
-
-	/**
 	 * Create a new federation policy
 	 *
 	 * @param type Type of policy
@@ -132,27 +111,20 @@ object PolicyService : Service {
 		type: PolicyType,
 		host: String,
 		content: String? = null,
-	): PolicyEntity {
-		val id = IdentifierService.generate()
-
-		transaction {
-			PolicyEntity.new(id) {
+	): PolicyEntity = transaction {
+			PolicyEntity.new(IdentifierService.generate()) {
 				this.type = type
 				this.host = host
 				this.content = content
 			}
 		}
 
-        val policy = getById(id)!!
-        PolicyCreateEvent(Policy.fromEntity(policy)).call()
-
-		return policy
-	}
-
 	/**
 	 * Determines if a request should be blocked based on policies
 	 *
 	 * @param host Requesting host
+	 *
+	 * @return If this request should be blocked
 	 * */
 	@JvmStatic
 	fun shouldBlock(host: String): Boolean {
@@ -167,6 +139,8 @@ object PolicyService : Service {
 	 *
 	 * @param host Requesting host
 	 * @param activity Activity being sent
+	 *
+	 * @return If this request should be blocked
 	 * */
 	@JvmStatic
 	fun shouldBlock(host: String, activity: String?): Boolean {

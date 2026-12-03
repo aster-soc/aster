@@ -1,6 +1,6 @@
 package site.remlit.aster.service.ap
 
-import io.ktor.http.Url
+import io.ktor.http.*
 import io.ktor.server.request.*
 import io.ktor.server.routing.*
 import io.ktor.util.*
@@ -10,7 +10,7 @@ import kotlinx.datetime.toInstant
 import kotlinx.datetime.toKotlinLocalDateTime
 import org.slf4j.Logger
 import org.slf4j.LoggerFactory
-import site.remlit.aster.common.util.orNull
+import site.remlit.aster.util.orNull
 import site.remlit.aster.db.entity.UserEntity
 import site.remlit.aster.model.Configuration
 import site.remlit.aster.model.Service
@@ -25,7 +25,6 @@ import java.time.ZoneId
 import java.time.ZonedDateTime
 import java.time.format.DateTimeFormatter
 import java.util.*
-import kotlin.jvm.Throws
 import kotlin.time.Clock
 import kotlin.time.Duration.Companion.seconds
 import kotlin.time.ExperimentalTime
@@ -116,6 +115,7 @@ object ApValidationService : Service {
 		val headersRegex = buildHeaderRegex("headers")
 		val signatureRegex = buildHeaderRegex("signature")
 
+		// todo: What is this?
 		val sigKeyId = keyIdRegex.find(signatureHeader)?.groups?.get(1)?.value
 			?: throw ApValidationException(
 				ApValidationExceptionType.Unauthorized,
@@ -146,21 +146,19 @@ object ApValidationService : Service {
 			orNull { jsonConfig.decodeFromString<ApTypedObject>(string) }
 		else null
 
-		if (PolicyService.shouldBlock(actorHost, typedObj?.type)) {
+		if (PolicyService.shouldBlock(actorHost, typedObj?.type))
 			throw ApValidationException(
 				ApValidationExceptionType.Unauthorized,
 				"Request blocked by local policy"
 			)
-		}
 
 		val actor = ApActorService.resolve(actorApId)
 		if (actor == null) {
-			if (typedObj?.type == "Delete") {
+			if (typedObj?.type == "Delete")
 				throw ApValidationException(
 					ApValidationExceptionType.Ignore,
 					"Actor not found and activity is Delete, ignoring"
 				)
-			}
 
 			throw ApValidationException(
 				ApValidationExceptionType.Unauthorized,
@@ -183,14 +181,11 @@ object ApValidationService : Service {
 			)
 		}
 
-		if (
-			!isSignatureValid
-		) {
+		if (!isSignatureValid)
 			throw ApValidationException(
 				ApValidationExceptionType.Forbidden,
 				"Signature invalid"
 			)
-		}
 
 		return actor
 	}

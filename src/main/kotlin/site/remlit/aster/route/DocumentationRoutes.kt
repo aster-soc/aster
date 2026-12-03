@@ -1,10 +1,10 @@
 package site.remlit.aster.route
 
-import io.ktor.http.ContentType
-import io.ktor.openapi.OpenApiInfo
-import io.ktor.server.plugins.swagger.swaggerUI
-import io.ktor.server.routing.openapi.OpenApiDocSource
-import io.ktor.server.routing.routingRoot
+import io.ktor.http.*
+import io.ktor.openapi.*
+import io.ktor.server.plugins.swagger.*
+import io.ktor.server.routing.*
+import io.ktor.server.routing.openapi.*
 import site.remlit.aster.model.PackageInformation
 import site.remlit.aster.registry.RouteRegistry
 

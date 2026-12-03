@@ -1,22 +1,10 @@
 package site.remlit.aster.service
 
-import kotlinx.coroutines.CoroutineName
-import kotlinx.coroutines.CoroutineScope
-import kotlinx.coroutines.Dispatchers
-import kotlinx.coroutines.delay
-import kotlinx.coroutines.launch
-import kotlinx.coroutines.runBlocking
+import kotlinx.coroutines.*
 import kotlinx.datetime.TimeZone
 import kotlinx.datetime.toLocalDateTime
 import org.jetbrains.annotations.ApiStatus
-import org.jetbrains.exposed.v1.core.Op
-import org.jetbrains.exposed.v1.core.and
-import org.jetbrains.exposed.v1.core.eq
-import org.jetbrains.exposed.v1.core.greater
-import org.jetbrains.exposed.v1.core.greaterEq
-import org.jetbrains.exposed.v1.core.lessEq
-import org.jetbrains.exposed.v1.core.notInList
-import org.jetbrains.exposed.v1.core.or
+import org.jetbrains.exposed.v1.core.*
 import org.jetbrains.exposed.v1.core.statements.api.ExposedBlob
 import org.jetbrains.exposed.v1.jdbc.transactions.transaction
 import org.slf4j.LoggerFactory
@@ -164,15 +152,15 @@ object QueueService : Service {
 		var backfillCount = 0
 
 		transaction {
-			InboxQueueEntity.find(((InboxQueueTable.status eq QueueStatus.COMPLETED) or
+			InboxQueueEntity.find(((InboxQueueTable.status eq QueueStatus.Completed) or
 				(InboxQueueTable.retries greaterEq Configuration.queue.inbox.maxRetries)) and
 				(InboxQueueTable.createdAt greater TimeService.daysAgo(3))).forEach { it.delete(); inboxCount++ }
 
-			DeliverQueueEntity.find(((DeliverQueueTable.status eq QueueStatus.COMPLETED) or
+			DeliverQueueEntity.find(((DeliverQueueTable.status eq QueueStatus.Completed) or
 				(DeliverQueueTable.retries greaterEq Configuration.queue.deliver.maxRetries)) and
 				(DeliverQueueTable.createdAt greater TimeService.daysAgo(3))).forEach { it.delete(); deliverCount++ }
 
-			BackfillQueueEntity.find(((BackfillQueueTable.status eq QueueStatus.COMPLETED) or
+			BackfillQueueEntity.find(((BackfillQueueTable.status eq QueueStatus.Completed) or
 				(BackfillQueueTable.retries greaterEq Configuration.queue.backfill.maxRetries)) and
 				(BackfillQueueTable.createdAt greater TimeService.daysAgo(3))).forEach { it.delete(); backfillCount++ }
 		}
@@ -232,8 +220,8 @@ object QueueService : Service {
 		transaction {
 			InboxQueueEntity
 				.find {
-					(InboxQueueTable.status eq QueueStatus.PENDING) and (InboxQueueTable.id notInList lockedIds) or
-							(InboxQueueTable.status eq QueueStatus.FAILED and (InboxQueueTable.retryAt lessEq TimeService.now())
+					(InboxQueueTable.status eq QueueStatus.Pending) and (InboxQueueTable.id notInList lockedIds) or
+							(InboxQueueTable.status eq QueueStatus.Failed and (InboxQueueTable.retryAt lessEq TimeService.now())
 									and (InboxQueueTable.retries lessEq Configuration.queue.inbox.maxRetries))
 				}
 				.take(Configuration.queue.inbox.concurrency)
@@ -257,8 +245,8 @@ object QueueService : Service {
 		transaction {
 			DeliverQueueEntity
 				.find {
-					(DeliverQueueTable.status eq QueueStatus.PENDING) and (DeliverQueueTable.id notInList lockedIds) or
-							(DeliverQueueTable.status eq QueueStatus.FAILED and (DeliverQueueTable.retryAt lessEq TimeService.now())
+					(DeliverQueueTable.status eq QueueStatus.Pending) and (DeliverQueueTable.id notInList lockedIds) or
+							(DeliverQueueTable.status eq QueueStatus.Failed and (DeliverQueueTable.retryAt lessEq TimeService.now())
 									and (DeliverQueueTable.retries lessEq Configuration.queue.deliver.maxRetries))
 				}
 				.take(Configuration.queue.deliver.concurrency)
@@ -283,8 +271,8 @@ object QueueService : Service {
 		transaction {
 			BackfillQueueEntity
 				.find {
-					(BackfillQueueTable.status eq QueueStatus.PENDING) and (BackfillQueueTable.id notInList lockedIds) or
-						(BackfillQueueTable.status eq QueueStatus.FAILED and (BackfillQueueTable.retryAt lessEq TimeService.now())
+					(BackfillQueueTable.status eq QueueStatus.Pending) and (BackfillQueueTable.id notInList lockedIds) or
+						(BackfillQueueTable.status eq QueueStatus.Failed and (BackfillQueueTable.retryAt lessEq TimeService.now())
 							and (BackfillQueueTable.retries lessEq Configuration.queue.backfill.maxRetries))
 				}
 				.take(Configuration.queue.backfill.concurrency)
@@ -330,7 +318,7 @@ object QueueService : Service {
 		sender: UserEntity?
 	) = transaction {
 		InboxQueueEntity.new(IdentifierService.generate()) {
-			this.status = QueueStatus.PENDING
+			this.status = QueueStatus.Pending
 			this.content = ExposedBlob(data)
 			this.sender = sender
 			this.retries = 0
@@ -352,7 +340,7 @@ object QueueService : Service {
 		inbox: String
 	) = transaction {
 		DeliverQueueEntity.new(IdentifierService.generate()) {
-			this.status = QueueStatus.PENDING
+			this.status = QueueStatus.Pending
 			this.content = ExposedBlob(data)
 			this.sender = sender
 			this.inbox = inbox
@@ -374,7 +362,7 @@ object QueueService : Service {
 	) {
 		transaction {
 			BackfillQueueEntity.new(IdentifierService.generate()) {
-				this.status = QueueStatus.PENDING
+				this.status = QueueStatus.Pending
 				this.backfillType = type
 				this.target = target
 				this.retries = 0
@@ -392,7 +380,7 @@ object QueueService : Service {
 	@ApiStatus.Internal
 	fun completeInboxJob(job: InboxQueueEntity) =
 		transaction {
-			job.status = QueueStatus.COMPLETED
+			job.status = QueueStatus.Completed
 			job.flush()
 		}
 
@@ -404,7 +392,7 @@ object QueueService : Service {
 	@ApiStatus.Internal
 	fun completeDeliverJob(job: DeliverQueueEntity) =
 		transaction {
-			job.status = QueueStatus.COMPLETED
+			job.status = QueueStatus.Completed
 			job.flush()
 		}
 
@@ -416,7 +404,7 @@ object QueueService : Service {
 	@ApiStatus.Internal
 	fun completeBackfillJob(job: BackfillQueueEntity) =
 		transaction {
-			job.status = QueueStatus.COMPLETED
+			job.status = QueueStatus.Completed
 			job.flush()
 		}
 
@@ -435,7 +423,7 @@ object QueueService : Service {
 			logger.error("Inbox job ${job.id} failed: ${exception.message?.replace("\n", "")}")
 			job.refresh()
 			InboxQueueEntity.findByIdAndUpdate(job.id.toString()) {
-				job.status = QueueStatus.FAILED
+				job.status = QueueStatus.Failed
 				it.stacktrace = exception.stackTraceToString()
 				job.retryAt = Clock.System.now().plus((job.retries * 15).minutes)
 					.toLocalDateTime(TimeZone.currentSystemDefault())
@@ -456,7 +444,7 @@ object QueueService : Service {
 			logger.error("Deliver job ${job.id} failed: ${exception.message?.replace("\n", "")}")
 			job.refresh()
 			DeliverQueueEntity.findByIdAndUpdate(job.id.toString()) {
-				it.status = QueueStatus.FAILED
+				it.status = QueueStatus.Failed
 				it.stacktrace = exception.stackTraceToString()
 				it.retryAt = Clock.System.now().plus((job.retries * 15).minutes)
 					.toLocalDateTime(TimeZone.currentSystemDefault())
@@ -477,7 +465,7 @@ object QueueService : Service {
 			logger.error("Backfill job ${job.id} failed: ${exception.message?.replace("\n", "")}")
 			job.refresh()
 			BackfillQueueEntity.findByIdAndUpdate(job.id.toString()) {
-				job.status = QueueStatus.FAILED
+				job.status = QueueStatus.Failed
 				it.stacktrace = exception.stackTraceToString()
 				job.retryAt = Clock.System.now().plus((job.retries * 15).minutes)
 					.toLocalDateTime(TimeZone.currentSystemDefault())

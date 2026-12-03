@@ -1,16 +1,13 @@
 package site.remlit.aster.service
 
 import at.favre.lib.crypto.bcrypt.BCrypt
-import io.ktor.http.Url
-import io.ktor.http.fullPath
 import org.jetbrains.annotations.ApiStatus
 import org.jetbrains.exposed.v1.core.and
 import org.jetbrains.exposed.v1.core.eq
-import org.jetbrains.exposed.v1.core.neq
 import org.jetbrains.exposed.v1.jdbc.transactions.transaction
 import org.slf4j.Logger
 import org.slf4j.LoggerFactory
-import site.remlit.aster.common.model.type.RoleType
+import site.remlit.aster.model.type.RoleType
 import site.remlit.aster.db.entity.RoleEntity
 import site.remlit.aster.db.entity.TakenUsernameEntity
 import site.remlit.aster.db.entity.UserEntity
@@ -18,10 +15,8 @@ import site.remlit.aster.db.entity.UserPrivateEntity
 import site.remlit.aster.db.table.RoleTable
 import site.remlit.aster.db.table.TakenUsernameTable
 import site.remlit.aster.db.table.UserTable
-import site.remlit.aster.model.Configuration
 import site.remlit.aster.model.KeyType
 import site.remlit.aster.model.Service
-import site.remlit.aster.service.DriveService.generateBlurHash
 import site.remlit.aster.service.ap.ApIdService
 import java.nio.file.Files
 import kotlin.io.path.Path
@@ -57,7 +52,7 @@ object SetupService : Service {
 		if (existingAdminRole != null) {
 			logger.debug("Admin role already exists")
 		} else {
-			logger.warn("Admin role missing, generating...")
+			logger.info("Admin role missing, generating...")
 
 			val id = IdentifierService.generate()
 
@@ -76,7 +71,7 @@ object SetupService : Service {
 		if (existingModRole != null) {
 			logger.debug("Mod role already exists")
 		} else {
-			logger.warn("Mod role missing, generating...")
+			logger.info("Mod role missing, generating...")
 
 			val id = IdentifierService.generate()
 
@@ -104,7 +99,7 @@ object SetupService : Service {
 		if (existingActor != null) {
 			logger.debug("Instance actor already exists")
 		} else {
-			logger.warn("Instance actor missing, generating...")
+			logger.info("Instance actor missing, generating...")
 
 			val securePassword = RandomService.generateString()
 

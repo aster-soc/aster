@@ -5,11 +5,7 @@ import org.jetbrains.exposed.v1.core.dao.id.EntityID
 import org.jetbrains.exposed.v1.core.dao.id.IdTable
 import org.jetbrains.exposed.v1.datetime.CurrentDateTime
 import org.jetbrains.exposed.v1.datetime.datetime
-import site.remlit.aster.util.TEXT_LONG
-import site.remlit.aster.util.TEXT_MEDIUM
-import site.remlit.aster.util.TEXT_SMALL
-import site.remlit.aster.util.TEXT_SMALLER
-import site.remlit.aster.util.TEXT_TINY
+import site.remlit.aster.util.*
 
 object UserTable : IdTable<String>("user") {
 	override val id: Column<EntityID<String>> = varchar("id", length = TEXT_TINY)

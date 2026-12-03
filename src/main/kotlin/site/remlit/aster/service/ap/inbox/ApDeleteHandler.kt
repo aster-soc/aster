@@ -9,9 +9,9 @@ import site.remlit.aster.db.entity.UserEntity
 import site.remlit.aster.db.table.UserTable
 import site.remlit.aster.exception.GracefulInboxException
 import site.remlit.aster.model.ap.ApIdOrObject
-import site.remlit.aster.model.ap.InboxHandler
 import site.remlit.aster.model.ap.ApTombstone
 import site.remlit.aster.model.ap.ApTypedObject
+import site.remlit.aster.model.ap.InboxHandler
 import site.remlit.aster.model.ap.activity.ApDeleteActivity
 import site.remlit.aster.service.NoteService
 import site.remlit.aster.service.UserService

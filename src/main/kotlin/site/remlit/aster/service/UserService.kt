@@ -4,7 +4,6 @@ import org.jetbrains.exposed.v1.core.Op
 import org.jetbrains.exposed.v1.core.and
 import org.jetbrains.exposed.v1.core.eq
 import org.jetbrains.exposed.v1.jdbc.transactions.transaction
-import site.remlit.aster.common.model.User
 import site.remlit.aster.db.entity.UserEntity
 import site.remlit.aster.db.entity.UserPrivateEntity
 import site.remlit.aster.db.table.UserPrivateTable
@@ -22,7 +21,6 @@ import site.remlit.aster.model.ap.activity.ApUpdateActivity
 import site.remlit.aster.service.ap.ApDeliverService
 import site.remlit.aster.service.ap.ApIdService
 import site.remlit.aster.service.ap.ApVisibilityService.AS_PUBLIC
-import site.remlit.aster.util.model.fromEntity
 
 /**
  * Service for managing users.
@@ -207,15 +205,11 @@ object UserService : Service {
 
             it.avatar = avatar?.ifEmpty { null }
             it.avatarAlt = avatarAlt?.ifEmpty { null }
-			it.avatarBlurHash = if (it.avatar != null)
-				DriveService.getBySrc(it.avatar!!)?.blurHash
-			else null
+			it.avatarBlurHash = null // todo: implement
 
             it.banner = banner?.ifEmpty { null }
             it.bannerAlt = bannerAlt?.ifEmpty { null }
-			it.bannerBlurHash = if (it.banner != null)
-				DriveService.getBySrc(it.banner!!)?.blurHash
-			else null
+			it.bannerBlurHash = null // todo: implement
 
             it.locked = locked
             it.automated = automated
@@ -254,7 +248,6 @@ object UserService : Service {
 	@JvmStatic
 	fun delete(where: Op<Boolean>) = transaction {
 		val entity = get(where) ?: return@transaction
-		val model = User.fromEntity(entity)
 
 		if (entity.isLocal())
 			ApDeliverService.deliverToFollowers<ApDeleteActivity>(
@@ -271,6 +264,6 @@ object UserService : Service {
 			)
 
 		entity.delete()
-		UserDeleteEvent(model).call()
+		UserDeleteEvent(entity).call()
 	}
 }

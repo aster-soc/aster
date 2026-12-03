@@ -6,15 +6,15 @@ import org.jetbrains.exposed.v1.core.eq
 import org.jetbrains.exposed.v1.jdbc.transactions.transaction
 import org.slf4j.LoggerFactory
 import site.remlit.aster.common.model.User
-import site.remlit.aster.common.model.type.RelationshipType
+import site.remlit.aster.model.type.RelationshipType
 import site.remlit.aster.db.entity.InboxQueueEntity
 import site.remlit.aster.db.entity.UserEntity
 import site.remlit.aster.db.table.NoteTable
 import site.remlit.aster.exception.GracefulInboxException
 import site.remlit.aster.model.ap.ApIdOrObject
-import site.remlit.aster.model.ap.InboxHandler
 import site.remlit.aster.model.ap.ApNote
 import site.remlit.aster.model.ap.ApTypedObject
+import site.remlit.aster.model.ap.InboxHandler
 import site.remlit.aster.model.ap.activity.ApAnnounceActivity
 import site.remlit.aster.model.ap.activity.ApFollowActivity
 import site.remlit.aster.model.ap.activity.ApLikeActivity

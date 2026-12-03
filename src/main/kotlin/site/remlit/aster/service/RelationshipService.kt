@@ -1,17 +1,10 @@
 package site.remlit.aster.service
 
-import org.jetbrains.exposed.v1.core.JoinType
-import org.jetbrains.exposed.v1.core.Op
-import org.jetbrains.exposed.v1.core.alias
-import org.jetbrains.exposed.v1.core.and
-import org.jetbrains.exposed.v1.core.eq
+import org.jetbrains.exposed.v1.core.*
 import org.jetbrains.exposed.v1.jdbc.selectAll
 import org.jetbrains.exposed.v1.jdbc.transactions.transaction
-import site.remlit.aster.common.model.Relationship
-import site.remlit.aster.common.model.RelationshipPair
-import site.remlit.aster.common.model.User
-import site.remlit.aster.common.model.type.NotificationType
-import site.remlit.aster.common.model.type.RelationshipType
+import site.remlit.aster.model.type.NotificationType
+import site.remlit.aster.model.type.RelationshipType
 import site.remlit.aster.db.entity.RelationshipEntity
 import site.remlit.aster.db.entity.UserEntity
 import site.remlit.aster.db.table.RelationshipTable
@@ -19,6 +12,7 @@ import site.remlit.aster.db.table.UserTable
 import site.remlit.aster.event.relationship.RelationshipCreateEvent
 import site.remlit.aster.event.relationship.RelationshipDeleteEvent
 import site.remlit.aster.model.Configuration
+import site.remlit.aster.model.RelationshipPair
 import site.remlit.aster.model.Service
 import site.remlit.aster.model.ap.ApIdOrObject
 import site.remlit.aster.model.ap.activity.ApAcceptActivity
@@ -26,8 +20,6 @@ import site.remlit.aster.model.ap.activity.ApFollowActivity
 import site.remlit.aster.model.ap.activity.ApRejectActivity
 import site.remlit.aster.service.ap.ApDeliverService
 import site.remlit.aster.service.ap.ApIdService
-import site.remlit.aster.util.model.fromEntities
-import site.remlit.aster.util.model.fromEntity
 
 /**
  * Service for managing user relationships.
@@ -57,18 +49,14 @@ object RelationshipService : Service {
 	 * @return Relationship, if any
 	 * */
 	@JvmStatic
-	fun get(where: Op<Boolean>): Relationship? = transaction {
-		val relationship = RelationshipTable
+	fun get(where: Op<Boolean>): RelationshipEntity? = transaction {
+		RelationshipTable
 			.join(userToAlias, JoinType.INNER, RelationshipTable.to, userToAlias[UserTable.id])
 			.join(userFromAlias, JoinType.INNER, RelationshipTable.from, userFromAlias[UserTable.id])
 			.selectAll()
 			.where { where }
 			.let { RelationshipEntity.wrapRows(it) }
 			.singleOrNull()
-
-		if (relationship != null)
-			Relationship.fromEntity(relationship)
-		else null
 	}
 
 	/**
@@ -91,8 +79,13 @@ object RelationshipService : Service {
 	 * @return Relationship, if any
 	 * */
 	@JvmStatic
-	fun getByIds(type: RelationshipType, to: String, from: String) = get(
-		userToAlias[UserTable.id] eq to and (userFromAlias[UserTable.id] eq from) and (RelationshipTable.type eq type)
+	fun getByIds(
+		type: RelationshipType,
+		to: String,
+		from: String
+	) = get(
+		userToAlias[UserTable.id] eq to and (userFromAlias[UserTable.id] eq from) and
+			(RelationshipTable.type eq type)
 	)
 
 	/**
@@ -109,8 +102,8 @@ object RelationshipService : Service {
 		where: Op<Boolean>,
 		take: Int = Configuration.timeline.defaultObjects,
 		offset: Long = 0
-	): List<Relationship> = transaction {
-		val entities = RelationshipTable
+	): List<RelationshipEntity> = transaction {
+		RelationshipTable
 			.join(userToAlias, JoinType.INNER, RelationshipTable.to, userToAlias[UserTable.id])
 			.join(userFromAlias, JoinType.INNER, RelationshipTable.from, userFromAlias[UserTable.id])
 			.selectAll()
@@ -120,10 +113,6 @@ object RelationshipService : Service {
 			.sortedByDescending { it.createdAt }
 			.take(take)
 			.toList()
-
-		if (!entities.isEmpty())
-			Relationship.fromEntities(entities)
-		else listOf()
 	}
 
 	/**
@@ -149,7 +138,7 @@ object RelationshipService : Service {
 	 * @return Following users
 	 * */
 	@JvmStatic
-	fun getFollowers(user: UserEntity): List<User> =
+	fun getFollowers(user: UserEntity): List<UserEntity> =
 		getMany(userToAlias[UserTable.id] eq user.id).map { it.from }
 
 	/**
@@ -160,7 +149,7 @@ object RelationshipService : Service {
 	 * @return Followed users
 	 * */
 	@JvmStatic
-	fun getFollowing(user: UserEntity): List<User> =
+	fun getFollowing(user: UserEntity): List<UserEntity> =
 		getMany(userFromAlias[UserTable.id] eq user.id).map { it.to }
 
 	/**
@@ -172,20 +161,18 @@ object RelationshipService : Service {
 	 * @return Pair of relationships
 	 * */
 	@JvmStatic
-	fun getPair(to: String, from: String): RelationshipPair {
-		return RelationshipPair(
-			this.get(RelationshipTable.to eq from and (RelationshipTable.from eq to)),
-			this.get(RelationshipTable.to eq to and (RelationshipTable.from eq from))
+	fun getPair(to: String, from: String): RelationshipPair =
+		RelationshipPair(
+			get(RelationshipTable.to eq from and (RelationshipTable.from eq to)),
+			get(RelationshipTable.to eq to and (RelationshipTable.from eq from))
 		)
-	}
 
 	@JvmStatic
-	fun mapPair(pair: Pair<Relationship?, Relationship?>): Map<String, Relationship?> {
-		return mapOf(
+	fun pairToMap(pair: Pair<RelationshipEntity?, RelationshipEntity?>): Map<String, RelationshipEntity?> =
+		mapOf(
 			"to" to pair.first,
 			"from" to pair.second
 		)
-	}
 
 	//<editor-fold desc="Checks">
 	/**
@@ -198,12 +185,12 @@ object RelationshipService : Service {
 	 * */
 	@JvmStatic
 	fun eitherBlocking(to: String, from: String): Boolean {
-		val pair = this.getPair(to, from)
+		val pair = getPair(to, from)
 
-		if (pair.to != null && pair.to?.type == RelationshipType.Block)
+		if (pair.to != null && pair.to!!.type == RelationshipType.Block)
 			return true
 
-		if (pair.from != null && pair.from?.type == RelationshipType.Block)
+		if (pair.from != null && pair.from!!.type == RelationshipType.Block)
 			return true
 
 		return false
@@ -219,8 +206,7 @@ object RelationshipService : Service {
 	 * */
 	@JvmStatic
 	fun muteExists(to: String, from: String): Boolean {
-		val relationship = this.get(RelationshipTable.to eq to and (RelationshipTable.from eq from))
-
+		val relationship = get(RelationshipTable.to eq to and (RelationshipTable.from eq from))
 		return relationship != null && relationship.type == RelationshipType.Mute
 	}
 
@@ -234,8 +220,7 @@ object RelationshipService : Service {
 	 * */
 	@JvmStatic
 	fun followExists(to: String, from: String): Boolean {
-		val relationship = this.get(RelationshipTable.to eq to and (RelationshipTable.from eq from))
-
+		val relationship = get(RelationshipTable.to eq to and (RelationshipTable.from eq from))
 		return relationship != null && relationship.type == RelationshipType.Follow
 	}
 	//</editor-fold>
@@ -299,13 +284,13 @@ object RelationshipService : Service {
 				NotificationType.Follow,
 				to,
 				from,
-				relationship
+				relationship = relationship
 			)
 
 			RelationshipCreateEvent(relationship).call()
 
 			if (!to.locked && followId != null)
-				accept(relationship.id)
+				accept(relationship.id.toString())
 		}
 
 		return getPair(to.id.toString(), from.id.toString())
@@ -337,8 +322,7 @@ object RelationshipService : Service {
 	 * @return Updated relationship
 	 * */
 	@JvmStatic
-	fun accept(id: String): Relationship? {
-		// todo: Notifications
+	fun accept(id: String): RelationshipEntity {
 		transaction {
 			RelationshipEntity.findByIdAndUpdate(id) {
 				it.pending = false
@@ -357,10 +341,18 @@ object RelationshipService : Service {
 				from
 			)
 
+		// todo: determine if there's a need for this
+		if (from.isLocal())
+			NotificationService.create(
+				NotificationType.AcceptedFollow,
+				to,
+				from
+			)
+
 		if (to.isLocal() && !from.isLocal() && new.activityId != null)
 			ApDeliverService.deliver<ApAcceptActivity>(
 				ApAcceptActivity(
-					ApIdService.renderFollowAcceptApId(new.id),
+					ApIdService.renderFollowAcceptApId(new.id.toString()),
 					actor = to.apId,
 					`object` = ApIdOrObject.Id(new.activityId!!)
 				),
@@ -379,8 +371,8 @@ object RelationshipService : Service {
 	 * @return Updated relationship
 	 * */
 	@JvmStatic
-	fun acceptByApId(apId: String): Relationship? = accept(
-		get(RelationshipTable.activityId eq apId)?.id
+	fun acceptByApId(apId: String): RelationshipEntity = accept(
+		get(RelationshipTable.activityId eq apId)?.id?.toString()
 			?: throw IllegalArgumentException("Relationship not found")
 	)
 
@@ -396,7 +388,7 @@ object RelationshipService : Service {
 		if (old.to.isLocal() && !old.from.isLocal() && old.activityId != null)
 			ApDeliverService.deliver<ApRejectActivity>(
 				ApRejectActivity(
-					ApIdService.renderFollowRejectApId(old.id),
+					ApIdService.renderFollowRejectApId(old.id.toString()),
 					actor = old.to.apId,
 					`object` = ApIdOrObject.Id(old.activityId!!)
 				),

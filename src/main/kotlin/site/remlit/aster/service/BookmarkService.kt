@@ -4,8 +4,6 @@ import org.jetbrains.exposed.v1.core.Op
 import org.jetbrains.exposed.v1.core.and
 import org.jetbrains.exposed.v1.core.eq
 import org.jetbrains.exposed.v1.jdbc.transactions.transaction
-import site.remlit.aster.common.model.Note
-import site.remlit.aster.common.model.User
 import site.remlit.aster.db.entity.NoteBookmarkEntity
 import site.remlit.aster.db.entity.NoteEntity
 import site.remlit.aster.db.entity.UserEntity
@@ -14,7 +12,6 @@ import site.remlit.aster.event.note.NoteBookmarkEvent
 import site.remlit.aster.event.note.NoteUnbookmarkEvent
 import site.remlit.aster.model.Configuration
 import site.remlit.aster.model.Service
-import site.remlit.aster.util.model.fromEntities
 
 /**
  * Service for managing bookmarks
@@ -38,35 +35,34 @@ object BookmarkService : Service {
 		where: Op<Boolean>,
 		take: Int = Configuration.timeline.defaultObjects,
 		offset: Long = 0
-	): List<Note> = transaction {
-		val bookmarks =
-			NoteBookmarkEntity
-				.find { where }
-				.offset(offset)
-				.sortedByDescending { it.createdAt }
-				.take(take)
-				.toList()
-
-		if (!bookmarks.isEmpty())
-			Note.fromEntities(bookmarks.map { it.note })
-		else listOf()
+	): List<NoteEntity> = transaction {
+		NoteBookmarkEntity
+			.find { where }
+			.offset(offset)
+			.sortedByDescending { it.createdAt }
+			.take(take)
+			.toList()
+			.map { it.note }
 	}
 
 	/**
 	 * Bookmark a note as a user, or removes a bookmark if it's already there
 	 *
-	 * @param user User bookmarking the note
-	 * @param note ID of the target note
+	 * @param user ID of user bookmarking the note
+	 * @param noteId ID of the target note
 	 * */
 	@JvmStatic
 	fun create(
-		user: User,
-		note: String
+		userId: String,
+		noteId: String
 	) {
-		val note = NoteService.getById(note)
+		val user = UserService.getById(userId)
+			?: throw IllegalArgumentException("User not found")
+
+		val note = NoteService.getById(noteId)
 			?: throw IllegalArgumentException("Note not found")
 
-		if (!VisibilityService.canISee(note.visibility, note.user.id, note.to, user.id))
+		if (!VisibilityService.canISee(note.visibility, note.user.id.toString(), note.to, user.id.toString()))
 			throw IllegalArgumentException("Note not found")
 
 		val existing = transaction {

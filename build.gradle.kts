@@ -11,68 +11,65 @@ plugins {
 	id("com.gradleup.shadow")
 	id("org.jetbrains.dokka")
 	id("org.jetbrains.dokka-javadoc")
-
-	id("io.gitlab.arturbosch.detekt")
 }
 
 group = "site.remlit"
 version = gradle.extra.get("rootVersion") as String
 
 repositories {
-	maven("https://repo.remlit.site/mirror")
 	mavenCentral()
+	maven("https://repo.remlit.site/mirror")
 }
 
 dependencies {
-	implementation("ch.qos.logback:logback-classic:1.5.27")
+	implementation("ch.qos.logback:logback-classic:1.5.32")
 	implementation("org.slf4j:slf4j-api:2.0.17")
 
 	// ktor server
-	implementation("io.ktor:ktor-server-core-jvm:3.4.0")
-	implementation("io.ktor:ktor-server-netty-jvm:3.4.0")
-	implementation("io.ktor:ktor-server-csrf-jvm:3.4.0")
-	implementation("io.ktor:ktor-server-config-yaml-jvm:3.4.0")
-	implementation("io.ktor:ktor-server-call-logging-jvm:3.4.0")
-	implementation("io.ktor:ktor-server-request-validation-jvm:3.4.0")
-	implementation("io.ktor:ktor-server-call-id-jvm:3.4.0")
-	implementation("io.ktor:ktor-server-cors-jvm:3.4.0")
-	implementation("io.ktor:ktor-server-call-logging-jvm:3.4.0")
-	implementation("io.ktor:ktor-server-default-headers-jvm:3.4.0")
-	implementation("io.ktor:ktor-server-forwarded-header-jvm:3.4.0")
-	implementation("io.ktor:ktor-server-routing-openapi:3.4.0")
-	implementation("io.ktor:ktor-server-openapi-jvm:3.4.0")
-	implementation("io.ktor:ktor-server-swagger-jvm:3.4.0")
-	implementation("io.ktor:ktor-server-status-pages-jvm:3.4.0")
-	implementation("io.ktor:ktor-server-auto-head-response-jvm:3.4.0")
-	implementation("io.ktor:ktor-server-double-receive-jvm:3.4.0")
-	implementation("io.ktor:ktor-server-websockets-jvm:3.4.0")
-	implementation("io.ktor:ktor-server-rate-limit:3.4.0")
+	implementation("io.ktor:ktor-server-core:3.6.2")
+	implementation("io.ktor:ktor-server-netty:3.6.2")
+	implementation("io.ktor:ktor-server-csrf:3.6.2")
+	implementation("io.ktor:ktor-server-config-yaml:3.6.2")
+	implementation("io.ktor:ktor-server-request-validation:3.6.2")
+	implementation("io.ktor:ktor-server-call-id:3.6.2")
+	implementation("io.ktor:ktor-server-cors:3.6.2")
+	implementation("io.ktor:ktor-server-call-logging:3.6.2")
+	implementation("io.ktor:ktor-server-default-headers:3.6.2")
+	implementation("io.ktor:ktor-server-forwarded-header:3.6.2")
+	implementation("io.ktor:ktor-server-routing-openapi:3.6.2")
+	implementation("io.ktor:ktor-server-openapi:3.6.2")
+	implementation("io.ktor:ktor-server-swagger:3.6.2")
+	implementation("io.ktor:ktor-server-status-pages:3.6.2")
+	implementation("io.ktor:ktor-server-auto-head-response:3.6.2")
+	implementation("io.ktor:ktor-server-double-receive:3.6.2")
+	implementation("io.ktor:ktor-server-websockets:3.6.2")
+	implementation("io.ktor:ktor-server-rate-limit:3.6.2")
 
 	// templating
-	implementation("io.ktor:ktor-server-html-builder-jvm:3.4.0")
+	implementation("io.ktor:ktor-server-html-builder:3.6.2")
 	implementation("org.jetbrains.kotlinx:kotlinx-html:0.12.0")
 
 	// serialization
-	implementation("org.jetbrains.kotlinx:kotlinx-serialization-core-jvm:1.10.0")
-	implementation("org.jetbrains.kotlinx:kotlinx-serialization-json-jvm:1.10.0")
-	implementation("io.ktor:ktor-server-content-negotiation-jvm:3.4.0")
-	implementation("io.ktor:ktor-serialization-kotlinx-json-jvm:3.4.0")
+	implementation("org.jetbrains.kotlinx:kotlinx-serialization-core:1.11.0")
+	implementation("org.jetbrains.kotlinx:kotlinx-serialization-json:1.11.0")
+	implementation("io.ktor:ktor-server-content-negotiation:3.6.2")
+	implementation("io.ktor:ktor-serialization-kotlinx-json:3.6.2")
 
 	// ktor client
-	implementation("io.ktor:ktor-client-core-jvm:3.4.0")
-	implementation("io.ktor:ktor-client-cio-jvm:3.4.0")
-	implementation("io.ktor:ktor-client-content-negotiation-jvm:3.4.0")
+	implementation("io.ktor:ktor-client-core:3.6.2")
+	implementation("io.ktor:ktor-client-cio:3.6.2")
+	implementation("io.ktor:ktor-client-content-negotiation:3.6.2")
 
 	// database
 	implementation("com.zaxxer:HikariCP:7.0.2")
-	implementation("org.postgresql:postgresql:42.7.9")
-	implementation("org.jetbrains.exposed:exposed-core:1.0.0")
-	implementation("org.jetbrains.exposed:exposed-dao:1.0.0")
-	implementation("org.jetbrains.exposed:exposed-jdbc:1.0.0")
-	implementation("org.jetbrains.exposed:exposed-json:1.0.0")
-	implementation("org.jetbrains.exposed:exposed-kotlin-datetime:1.0.0")
-	implementation("org.jetbrains.exposed:exposed-migration-core:1.0.0")
-	implementation("org.jetbrains.exposed:exposed-migration-jdbc:1.0.0")
+	implementation("org.postgresql:postgresql:42.7.11")
+	implementation("org.jetbrains.exposed:exposed-core:1.3.0")
+	implementation("org.jetbrains.exposed:exposed-dao:1.3.0")
+	implementation("org.jetbrains.exposed:exposed-jdbc:1.3.0")
+	implementation("org.jetbrains.exposed:exposed-json:1.3.0")
+	implementation("org.jetbrains.exposed:exposed-kotlin-datetime:1.3.0")
+	implementation("org.jetbrains.exposed:exposed-migration-core:1.3.0")
+	implementation("org.jetbrains.exposed:exposed-migration-jdbc:1.3.0")
 
 	// authentication
 	implementation("at.favre.lib:bcrypt:0.10.2")
@@ -80,9 +77,9 @@ dependencies {
 
 	// misc
 	implementation("io.trbl:blurhash:1.0.0")
-	implementation("org.jetbrains.kotlin:kotlin-reflect:2.3.0")
-	implementation("com.googlecode.owasp-java-html-sanitizer:owasp-java-html-sanitizer:20260102.1")
-	implementation("site.remlit:aidx4j:1.0.0")
+	implementation("org.jetbrains.kotlin:kotlin-reflect:2.3.21")
+	implementation("com.googlecode.owasp-java-html-sanitizer:owasp-java-html-sanitizer:20260313.1")
+	implementation("site.remlit:aidx4j:1.1.0")
 	implementation("site.remlit:effekt:0.2.1")
 
 	compileOnly("org.jetbrains:annotations:26.0.2-1")
@@ -121,18 +118,6 @@ ktor {
 	}
 }
 
-// style
-
-detekt {
-	toolVersion = "1.23.8"
-	config.setFrom(file("detekt.yml"))
-	buildUponDefaultConfig = true
-}
-
-if ("detekt" !in gradle.startParameter.taskNames) {
-	tasks.detekt { enabled = false }
-}
-
 tasks.distTar { enabled = false }
 tasks.distZip { enabled = false }
 tasks.shadowDistTar { enabled = false }
@@ -141,7 +126,6 @@ tasks.shadowDistZip { enabled = false }
 // building
 
 tasks.register("preCommit") {
-	dependsOn("detekt")
 	dependsOn("test")
 }
 

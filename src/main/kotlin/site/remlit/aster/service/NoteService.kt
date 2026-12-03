@@ -2,57 +2,31 @@ package site.remlit.aster.service
 
 import kotlinx.coroutines.runBlocking
 import org.jetbrains.annotations.ApiStatus
-import org.jetbrains.exposed.v1.core.JoinType
-import org.jetbrains.exposed.v1.core.Op
-import org.jetbrains.exposed.v1.core.alias
-import org.jetbrains.exposed.v1.core.and
-import org.jetbrains.exposed.v1.core.eq
-import org.jetbrains.exposed.v1.core.inList
-import org.jetbrains.exposed.v1.dao.load
+import org.jetbrains.exposed.v1.core.*
 import org.jetbrains.exposed.v1.jdbc.select
 import org.jetbrains.exposed.v1.jdbc.selectAll
 import org.jetbrains.exposed.v1.jdbc.transactions.transaction
 import org.slf4j.Logger
 import org.slf4j.LoggerFactory
-import site.remlit.aster.common.model.DriveFile
-import site.remlit.aster.common.model.Note
-import site.remlit.aster.common.model.SmallNote
-import site.remlit.aster.common.model.User
-import site.remlit.aster.common.model.Visibility
-import site.remlit.aster.common.model.type.NotificationType
+import site.remlit.aster.model.type.NotificationType
 import site.remlit.aster.db.entity.NoteEntity
 import site.remlit.aster.db.entity.NoteLikeEntity
 import site.remlit.aster.db.entity.UserEntity
-import site.remlit.aster.db.table.DriveFileTable
-import site.remlit.aster.db.table.NoteLikeTable
-import site.remlit.aster.db.table.NoteTable
-import site.remlit.aster.db.table.NotificationTable
-import site.remlit.aster.db.table.UserTable
-import site.remlit.aster.event.note.NoteCreateEvent
-import site.remlit.aster.event.note.NoteDeleteEvent
-import site.remlit.aster.event.note.NoteEditEvent
-import site.remlit.aster.event.note.NoteLikeEvent
-import site.remlit.aster.event.note.NoteRepeatEvent
-import site.remlit.aster.event.note.NoteUnlikeEvent
+import site.remlit.aster.db.table.*
+import site.remlit.aster.event.note.*
 import site.remlit.aster.exception.InsertFailureException
 import site.remlit.aster.model.Configuration
 import site.remlit.aster.model.Service
 import site.remlit.aster.model.ap.ApIdOrObject
 import site.remlit.aster.model.ap.ApNote
 import site.remlit.aster.model.ap.ApTombstone
-import site.remlit.aster.model.ap.activity.ApAnnounceActivity
-import site.remlit.aster.model.ap.activity.ApCreateActivity
-import site.remlit.aster.model.ap.activity.ApDeleteActivity
-import site.remlit.aster.model.ap.activity.ApLikeActivity
-import site.remlit.aster.model.ap.activity.ApUndoActivity
-import site.remlit.aster.model.ap.activity.ApUpdateActivity
+import site.remlit.aster.model.ap.activity.*
+import site.remlit.aster.model.mastodon.MastodonVisibility
 import site.remlit.aster.service.ap.ApActorService
 import site.remlit.aster.service.ap.ApDeliverService
 import site.remlit.aster.service.ap.ApIdService
 import site.remlit.aster.service.ap.ApVisibilityService
 import site.remlit.aster.util.detached
-import site.remlit.aster.util.model.fromEntities
-import site.remlit.aster.util.model.fromEntity
 import site.remlit.aster.util.sanitizeOrNull
 import site.remlit.effekt.effect
 import site.remlit.mfmkt.MfmKt
@@ -88,8 +62,8 @@ object NoteService : Service {
 	 * @return Note, if exists
 	 * */
 	@JvmStatic
-	fun get(where: Op<Boolean>): Note? = transaction {
-		val note = (NoteTable innerJoin UserTable)
+	fun get(where: Op<Boolean>): NoteEntity? = transaction {
+		(NoteTable innerJoin UserTable)
 			.join(replyingToAlias, JoinType.LEFT, NoteTable.replyingTo, replyingToAlias[NoteTable.id])
 			.join(repeatAlias, JoinType.LEFT, NoteTable.repeat, repeatAlias[NoteTable.id])
 			.selectAll()
@@ -97,10 +71,6 @@ object NoteService : Service {
 			.let { NoteEntity.wrapRows(it) }
 			.sortedByDescending { it.createdAt }
 			.singleOrNull()
-
-		if (note != null)
-			Note.fromEntity(note)
-		else null
 	}
 
 	/**
@@ -111,7 +81,7 @@ object NoteService : Service {
 	 * @return Note, if exists
 	 * */
 	@JvmStatic
-	fun getById(id: String): Note? = get(NoteTable.id eq id)
+	fun getById(id: String): NoteEntity? = get(NoteTable.id eq id)
 
 	/**
 	 * Get a note by ActivityPub ID
@@ -121,7 +91,7 @@ object NoteService : Service {
 	 * @return Note, if exists
 	 * */
 	@JvmStatic
-	fun getByApId(apId: String): Note? = get(NoteTable.apId eq apId)
+	fun getByApId(apId: String): NoteEntity? = get(NoteTable.apId eq apId)
 
 	/**
 	 * Get many notes
@@ -137,8 +107,8 @@ object NoteService : Service {
 		where: Op<Boolean>,
 		take: Int = Configuration.timeline.defaultObjects,
 		offset: Long = 0
-	): List<Note> = transaction {
-		val notes = (NoteTable innerJoin UserTable)
+	): List<NoteEntity> = transaction {
+		(NoteTable innerJoin UserTable)
 			.join(replyingToAlias, JoinType.LEFT, NoteTable.replyingTo, replyingToAlias[NoteTable.id])
 			.join(repeatAlias, JoinType.LEFT, NoteTable.repeat, repeatAlias[NoteTable.id])
 			.selectAll()
@@ -148,53 +118,6 @@ object NoteService : Service {
 			.sortedByDescending { it.createdAt }
 			.take(take)
 			.toList()
-
-		if (!notes.isEmpty())
-			Note.fromEntities(notes)
-		else listOf()
-	}
-
-	/**
-	 * Get many notes as small notes
-	 *
-	 * @param where Query to find notes
-	 * @param take Number of notes to take
-	 * @param offset Offset for query
-	 *
-	 * @return Notes, if exist
-	 * */
-	@JvmStatic
-	fun getManySmall(
-		where: Op<Boolean>,
-		take: Int = Configuration.timeline.defaultObjects,
-		offset: Long = 0
-	): List<SmallNote> = transaction {
-		val notes = (NoteTable innerJoin UserTable)
-			.join(replyingToAlias, JoinType.LEFT, NoteTable.replyingTo, replyingToAlias[NoteTable.id])
-			.join(repeatAlias, JoinType.LEFT, NoteTable.repeat, repeatAlias[NoteTable.id])
-			.selectAll()
-			.where { where }
-			.offset(offset)
-			.let { NoteEntity.wrapRows(it) }
-			.sortedByDescending { it.createdAt }
-			.take(take)
-			.toList()
-
-		if (!notes.isEmpty())
-			SmallNote.fromEntities(notes)
-		else listOf()
-	}
-
-	/**
-	 * Get the attachments for a note
-	 *
-	 * @param ids IDs of attachments
-	 *
-	 * @return Specified attachments
-	 * */
-	@JvmStatic
-	fun getAttachments(ids: List<String>): List<DriveFile> = transaction {
-		DriveService.getMany(DriveFileTable.id inList ids)
 	}
 
 	/**
@@ -229,10 +152,10 @@ object NoteService : Service {
 		user: UserEntity,
 		cw: String?,
 		content: String,
-		visibility: Visibility,
+		visibility: MastodonVisibility,
 		replyingTo: String? = null,
 		attachments: List<String> = emptyList(),
-	): Note {
+	): NoteEntity {
 		val localTo = mutableListOf<String>()
 
 		if (cw != null && cw.length > Configuration.note.maxLength.cw)
@@ -241,11 +164,6 @@ object NoteService : Service {
 		if (content.length > Configuration.note.maxLength.content)
 			throw IllegalArgumentException("Content cannot be longer than ${Configuration.note.maxLength.content}")
 
-		val driveFiles = DriveService.getMany(DriveFileTable.id inList attachments.take(Configuration.note.maxAttachments))
-			.filter { it.user.id == user.id.toString() }
-
-		logger.debug("Drive files ${driveFiles.map { it.id }}")
-
 		transaction {
 			NoteEntity.new(id) {
 				this.apId = ApIdService.renderNoteApId(id)
@@ -253,7 +171,6 @@ object NoteService : Service {
 				this.cw = if (cw != null) SanitizerService.sanitize(cw) else null
 				this.content = SanitizerService.sanitize(content)
 				this.visibility = visibility
-				this.attachments = driveFiles.map { it.id }
 
 				if (replyingTo != null) {
 					val replyingTo = getById(replyingTo)
@@ -261,7 +178,7 @@ object NoteService : Service {
 
 					if (!VisibilityService.canISee(
 							replyingTo.visibility,
-							replyingTo.user.id,
+							replyingTo.user.id.toString(),
 							replyingTo.to,
 							user.id.toString()
 						)) throw IllegalArgumentException("Replying to target not found")
@@ -337,11 +254,11 @@ object NoteService : Service {
 	 * */
 	@JvmStatic
 	fun update(
-		note: Note,
+		note: NoteEntity,
         cw: String? = note.cw,
         content: String? = note.content,
-	): Note {
-        val user = UserService.getById(note.user.id)
+	): NoteEntity {
+        val user = UserService.getById(note.user.id.toString())
 			?: throw IllegalArgumentException("Note author not found")
 
 		if (cw != null && cw.length > Configuration.note.maxLength.cw)
@@ -351,14 +268,14 @@ object NoteService : Service {
 			throw IllegalArgumentException("Content cannot be longer than ${Configuration.note.maxLength.content}")
 
 		transaction {
-			NoteEntity.findByIdAndUpdate(note.id) {
+			NoteEntity.findByIdAndUpdate(note.id.toString()) {
 				it.cw = cw?.ifEmpty { null }
 				it.content = content?.ifEmpty { null }
 				it.updatedAt = TimeService.now()
 			}
 		}
 
-        val newNote = getById(note.id)!!
+        val newNote = getById(note.id.toString())!!
 
         NoteEditEvent(newNote).call()
 
@@ -380,6 +297,26 @@ object NoteService : Service {
         return newNote
     }
 
+	@JvmStatic
+	fun repeatExists(
+		userId: String,
+		noteId: String
+	): Boolean =
+		transaction {
+			NoteEntity.find { NoteTable.repeat eq noteId and (NoteLikeTable.user eq userId) }
+				.singleOrNull() != null
+		}
+
+	@JvmStatic
+	fun likeExists(
+		userId: String,
+		noteId: String
+	): Boolean =
+		transaction {
+			NoteLikeEntity.find { NoteLikeTable.note eq noteId and (NoteLikeTable.user eq userId) }
+				.singleOrNull() != null
+		}
+
 	/**
 	 * Like a note as a user, or removes a like if it's already there
 	 *
@@ -391,30 +328,20 @@ object NoteService : Service {
 	 * */
 	@JvmStatic
 	fun like(
-		user: User,
+		user: UserEntity,
 		noteId: String,
 		toggle: Boolean = true,
 	) {
 		val note = getById(noteId)
 			?: throw IllegalArgumentException("Note not found")
 
-		if (!VisibilityService.canISee(note.visibility, note.user.id, note.to, user.id))
+		if (!VisibilityService.canISee(note.visibility, note.user.id.toString(), note.to, user.id.toString()))
 			throw IllegalArgumentException("Note not found")
 
-		val existing = transaction {
-			NoteLikeEntity
-				.find {
-					NoteLikeTable.note eq note.id and
-							(NoteLikeTable.user eq user.id)
-				}
-				.singleOrNull()
-		}
-
-		if (existing != null && toggle) {
+		val exists = likeExists(user.id.toString(), noteId)
+		if (exists && toggle)
 			unlike(user, noteId)
-		}
-
-		if (existing != null) return
+		if (exists) return
 
 		val likeId = IdentifierService.generate()
 
@@ -461,13 +388,13 @@ object NoteService : Service {
 	 *  */
 	@JvmStatic
 	fun unlike(
-		user: User,
+		user: UserEntity,
 		noteId: String
 	) {
 		val note = getById(noteId)
 			?: throw IllegalArgumentException("Note not found")
 
-		if (!VisibilityService.canISee(note.visibility, note.user.id, note.to, user.id))
+		if (!VisibilityService.canISee(note.visibility, note.user.id.toString(), note.to, user.id.toString()))
 			throw IllegalArgumentException("Note not found")
 
 		val like = transaction {
@@ -522,16 +449,16 @@ object NoteService : Service {
 	 */
 	@JvmStatic
 	fun repeat(
-		user: User,
+		user: UserEntity,
 		noteId: String,
 		cw: String? = null,
 		content: String? = null,
-		visibility: Visibility = Visibility.Direct
-	): Note {
+		visibility: MastodonVisibility
+	): NoteEntity {
 		val note = getById(noteId)
 			?: throw IllegalArgumentException("Note not found")
 
-		if (!VisibilityService.canISee(note.visibility, note.user.id, note.to, user.id))
+		if (!VisibilityService.canISee(note.visibility, note.user.id.toString(), note.to, user.id.toString()))
 			throw IllegalArgumentException("Note not found")
 
 		val id = IdentifierService.generate()
@@ -545,12 +472,12 @@ object NoteService : Service {
 		transaction {
 			NoteEntity.new(id) {
 				this.apId = ApIdService.renderNoteApId(id)
-				this.user = UserEntity[user.id]
+				this.user = user
 				this.cw = sanitizeOrNull { cw }
 				this.content = sanitizeOrNull { content }
 				this.visibility = visibility
-				this.repeat = NoteEntity[note.id]
-				this.to = listOf(note.user.id) // Always allow an author to see repeats of their posts
+				this.repeat = note
+				this.to = listOf(note.user.id.toString()) // Always allow an author to see repeats of their posts
 			}
 		}
 
@@ -564,7 +491,7 @@ object NoteService : Service {
 		if (user.isLocal()) {
 			ApDeliverService.deliverToFollowers<ApAnnounceActivity>(
 				ApAnnounceActivity(
-					repeat.id + "/activity",
+					repeat.id.toString() + "/activity",
 					actor = user.apId,
 					`object` = ApIdOrObject.Id(note.apId),
 					to = to,
@@ -596,7 +523,6 @@ object NoteService : Service {
 		val entity = NoteEntity
 			.find { where }
 			.singleOrNull() ?: return@transaction
-		val model = Note.fromEntity(entity)
 
 		if (entity.user.isLocal())
 			ApDeliverService.deliverToFollowers<ApDeleteActivity>(
@@ -613,20 +539,20 @@ object NoteService : Service {
 			)
 
 		entity.delete()
-		NoteDeleteEvent(model).call()
+		NoteDeleteEvent(entity).call()
 	}
 
 	/**
 	 * Prevent a note from sending notifications to the author
 	 * or other mentioned local users.
 	 *
-	 * @param user User to mute notifications for
+	 * @param userId ID of user to mute notifications for
 	 * @param noteId ID of note to mute
 	 */
 	@JvmStatic
 	// TODO: duration?
 	fun mute(
-		user: User,
+		userId: String,
 		noteId: String
 	): Nothing = TODO()
 
@@ -653,10 +579,9 @@ object NoteService : Service {
 			val mentionedUsers = mutableListOf<UserEntity>()
 
 			if (it.note.replyingTo != null)
-				mentionedUsers.add(UserEntity[it.note.replyingTo!!.user.id])
+				transaction { mentionedUsers.add(UserEntity[it.note.replyingTo!!.user.id]) }
 
-			if (it.note.to != null)
-				it.note.to!!.forEach { to -> mentionedUsers.add(UserEntity[to]) }
+			it.note.to.forEach { to -> mentionedUsers.add(UserEntity[to]) }
 
 			val author = it.note.user
 
@@ -664,7 +589,7 @@ object NoteService : Service {
 				NotificationService.create(
 					NotificationType.Mention,
 					user,
-					UserEntity[author.id],
+					transaction { UserEntity[author.id] },
 					it.note
 				)
 			}

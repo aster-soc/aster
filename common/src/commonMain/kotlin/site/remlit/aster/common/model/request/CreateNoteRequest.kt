@@ -1,7 +1,6 @@
 package site.remlit.aster.common.model.request
 
 import kotlinx.serialization.Serializable
-import site.remlit.aster.common.model.NoteAttachment
 import kotlin.js.JsExport
 
 @Serializable

@@ -7,34 +7,11 @@ import org.jetbrains.exposed.v1.migration.jdbc.MigrationUtils
 import org.slf4j.Logger
 import org.slf4j.LoggerFactory
 import site.remlit.aster.db.Database
-import site.remlit.aster.db.table.AuthTable
-import site.remlit.aster.db.table.BackfillQueueTable
-import site.remlit.aster.db.table.DeliverQueueTable
-import site.remlit.aster.db.table.DriveFileTable
-import site.remlit.aster.db.table.EmojiTable
-import site.remlit.aster.db.table.InboxQueueTable
-import site.remlit.aster.db.table.InstanceTable
-import site.remlit.aster.db.table.InviteTable
-import site.remlit.aster.db.table.NoteBookmarkTable
-import site.remlit.aster.db.table.NoteLikeTable
-import site.remlit.aster.db.table.NoteTable
-import site.remlit.aster.db.table.NotificationTable
-import site.remlit.aster.db.table.PasswordResetCodeTable
-import site.remlit.aster.db.table.PolicyTable
-import site.remlit.aster.db.table.RelationshipTable
-import site.remlit.aster.db.table.ReportTable
-import site.remlit.aster.db.table.RoleTable
-import site.remlit.aster.db.table.TakenUsernameTable
-import site.remlit.aster.db.table.UserPrivateTable
-import site.remlit.aster.db.table.UserTable
+import site.remlit.aster.db.table.*
 import site.remlit.aster.exception.MigrationException
 import site.remlit.aster.model.Service
 import java.nio.file.Files
-import kotlin.io.path.Path
-import kotlin.io.path.exists
-import kotlin.io.path.listDirectoryEntries
-import kotlin.io.path.name
-import kotlin.io.path.writer
+import kotlin.io.path.*
 
 /**
  * Service for generating and executing database migrations.
@@ -218,8 +195,10 @@ object MigrationService : Service {
 					.split(";")
 					.forEach { sql ->
 						conn.createStatement().use { stmt ->
+							if (sql.isBlank()) return@forEach
+
 							// this SQL is safe, it's provided by the jar
-							println(sql)
+							logger.debug("	${sql.trim()}")
 
 							@Suppress("SqlSourceToSinkFlow")
 							stmt.execute(sql)

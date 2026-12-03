@@ -1,15 +1,12 @@
 package site.remlit.aster.service
 
-import io.ktor.http.Url
-import io.ktor.http.fullPath
-import io.ktor.server.application.Application
+import io.ktor.http.*
 import org.jetbrains.exposed.v1.core.and
 import org.jetbrains.exposed.v1.core.eq
 import org.jetbrains.exposed.v1.core.neq
 import org.jetbrains.exposed.v1.jdbc.transactions.transaction
 import org.slf4j.LoggerFactory
-import site.remlit.aster.common.util.ifFails
-import site.remlit.aster.common.util.orNull
+import site.remlit.aster.util.orNull
 import site.remlit.aster.db.Database
 import site.remlit.aster.db.entity.DriveFileEntity
 import site.remlit.aster.db.entity.InviteEntity
@@ -91,7 +88,8 @@ object CommandLineService : Service {
 					return
 				}
 
-				"files:clean" -> {
+				/*
+				* "files:clean" -> {
 					val files = DriveService.getMany(DriveFileTable.id neq "")
 
 					logger.info("${files.size} drive files found")
@@ -172,6 +170,7 @@ object CommandLineService : Service {
 
 					return
 				}
+				* */
 
 				"migration:generate" -> {
 					MigrationService.generate()

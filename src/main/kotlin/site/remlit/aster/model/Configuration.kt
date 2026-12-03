@@ -2,8 +2,8 @@ package site.remlit.aster.model
 
 import io.ktor.http.*
 import io.ktor.server.config.yaml.*
-import site.remlit.aster.common.model.type.FileStorageType
-import site.remlit.aster.common.model.type.InstanceRegistrationsType
+import site.remlit.aster.model.type.FileStorageType
+import site.remlit.aster.model.type.InstanceRegistrationsType
 import site.remlit.aster.exception.ConfigurationException
 import site.remlit.aster.service.TimeService
 import site.remlit.aster.util.capitalize
@@ -13,7 +13,6 @@ import kotlin.concurrent.thread
 import kotlin.io.path.Path
 import kotlin.io.path.exists
 import kotlin.io.path.isDirectory
-import kotlin.system.measureTimeMillis
 
 val version = System.getenv("CONFIG_VERSION")
 var workingDir = File(".").absolutePath.toString().removeSuffix(".")

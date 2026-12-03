@@ -10,6 +10,11 @@
 
 Decentralized social software using ActivityPub, written in Kotlin.
 
+## Updated Goals... for 2027
+- Switch gears to Mastodon API support
+- Drop frontend, drop custom api
+- Shift focus onto plugin system
+
 ## Goals
 
 - Setup and forget. Aster shouldn't be a pain to run.

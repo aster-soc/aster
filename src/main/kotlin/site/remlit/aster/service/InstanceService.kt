@@ -1,26 +1,21 @@
 package site.remlit.aster.service
 
-import kotlinx.coroutines.CoroutineScope
-import kotlinx.coroutines.Dispatchers
-import kotlinx.coroutines.launch
+import kotlinx.datetime.LocalDateTime
 import kotlinx.serialization.json.JsonObject
 import org.jetbrains.exposed.v1.core.Op
 import org.jetbrains.exposed.v1.core.eq
 import org.jetbrains.exposed.v1.jdbc.transactions.transaction
 import org.slf4j.LoggerFactory
-import site.remlit.aster.common.model.Instance
-import site.remlit.aster.common.model.generated.PartialInstance
-import site.remlit.aster.common.util.extractArray
-import site.remlit.aster.common.util.extractObject
-import site.remlit.aster.common.util.extractString
-import site.remlit.aster.common.util.toLocalDateTime
+import site.remlit.aster.util.extractArray
+import site.remlit.aster.util.extractObject
+import site.remlit.aster.util.extractString
+import site.remlit.aster.util.toLocalDateTime
 import site.remlit.aster.db.entity.InstanceEntity
 import site.remlit.aster.db.table.InstanceTable
 import site.remlit.aster.event.instance.InstanceDiscoverEvent
 import site.remlit.aster.event.instance.InstanceEditEvent
 import site.remlit.aster.model.Configuration
 import site.remlit.aster.model.Service
-import site.remlit.aster.util.model.fromEntity
 import kotlin.time.Clock
 
 /**
@@ -138,32 +133,15 @@ object InstanceService : Service {
 		}
 
 		val resolvedNodeinfo = ResolverService.resolveSigned(nodeinfoHref, "application/json")
+			?: return null
 
-		if (resolvedNodeinfo != null && existing == null)
-			return register(toInstance(host, resolvedNodeinfo, existing))
 
-		if (resolvedNodeinfo != null && existing != null)
-			return update(toInstance(host, resolvedNodeinfo, existing))
-
-		return null
-	}
-
-	/**
-	 * Convert a resolved nodeinfo JsonObject into a PartialInstance
-	 *
-	 * @param host Host of the instance
-	 * @param nodeinfo JsonObject of nodeinfo response
-	 * @param existing Existing instance entity, if any
-	 *
-	 * @return Partial instance from provided information
-	 * */
-	@JvmStatic
-	fun toInstance(host: String, nodeinfo: JsonObject, existing: InstanceEntity? = null): PartialInstance {
 		val id = existing?.id?.toString() ?: IdentifierService.generate()
 
-		val metadata = extractObject { nodeinfo["metadata"] }
+		val metadata = extractObject { resolvedNodeinfo["metadata"] }
 
 		val name = extractString { metadata?.get("nodeName") }
+			?: throw Exception("Missing required instance element name")
 		val description = extractString { metadata?.get("nodeDescription") }
 		val color = extractString { metadata?.get("themeColor") }
 
@@ -171,90 +149,141 @@ object InstanceService : Service {
 
 		val contact = extractString { maintainer?.get("email") }
 
-		val software = extractObject { nodeinfo["software"] }
+		val software = extractObject { resolvedNodeinfo["software"] }
 		val softwareName = extractString { software?.get("name") }
 		val version = extractString { software?.get("version") }
 
-		return PartialInstance(
-			id = id,
-			host = host,
 
+		if (existing == null)
+			return register(
+				host = host,
+				name = name,
+				description = description,
+				color = color,
+				icon = null, // todo: implement icon grabbing
+				software = softwareName,
+				version = version,
+				contact = contact,
+				updatedAt = Clock.System.now().toLocalDateTime()
+			)
+
+		return update(
+			instance = existing,
+			host = host,
 			name = name,
 			description = description,
-			color = color,
+			color = null,
 			icon = null,
-
 			software = softwareName,
 			version = version,
 			contact = contact,
-
-			createdAt = null,
-			updatedAt = if (existing != null) Clock.System.now() else null,
+			updatedAt = Clock.System.now().toLocalDateTime()
 		)
 	}
 
 	/**
-	 * Updates an existing instance entity by a PartialInstance
+	 * Updates an existing instance
 	 *
-	 * @param instance Partial instance
+	 * @param instance Existing instance
+	 *
+	 * @param host Host of instance
+	 * @param name Name of instance
+	 * @param description Description of instance
+	 * @param color Color of instance
+	 * @param icon Icon of instance
+	 * @param software Software of instance
+	 * @param version Version of instance
+	 * @param contact Contact information for instance
+	 * @param updatedAt When instance was last updated
 	 *
 	 * @return Updated instance
 	 * */
 	@JvmStatic
-	fun update(instance: PartialInstance): InstanceEntity {
+	fun update(
+		instance: InstanceEntity,
+
+		host: String,
+		name: String? = null,
+		description: String? = null,
+		color: String? = null,
+		icon: String? = null,
+		software: String? = null,
+		version: String? = null,
+		contact: String? = null,
+		updatedAt: LocalDateTime
+	): InstanceEntity {
 		transaction {
-			InstanceEntity.findByIdAndUpdate(instance.id!!) {
-				it.host = instance.host!!
+			InstanceEntity.findByIdAndUpdate(instance.id.toString()) {
+				it.host = host
 
-				it.name = instance.name
-				it.description = instance.description
-				if (instance.color != null)
-					it.color = instance.color!!
-				it.icon = instance.icon
+				it.name = name
+				it.description = description
+				if (color != null)
+					it.color = color
+				it.icon = icon
 
-				it.software = instance.software
-				it.version = instance.version
-				it.contact = instance.contact
+				it.software = software
+				it.version = version
+				it.contact = contact
 
-				it.updatedAt = instance.updatedAt?.toLocalDateTime()
+				it.updatedAt = updatedAt
 			}
 		}
 
-		val instance = getById(instance.id!!)!!
-		InstanceEditEvent(Instance.fromEntity(instance)).call()
+		val instance = getById(instance.id.toString())!!
+		InstanceEditEvent(instance).call()
 
 		return instance
 	}
 
 	/**
-	 * Registers a new instance entity by a PartialInstance
+	 * Registers a new instance entity
 	 *
-	 * @param instance Partial instance
+	 * @param host Host of instance
+	 * @param name Name of instance
+	 * @param description Description of instance
+	 * @param color Color of instance
+	 * @param icon Icon of instance
+	 * @param software Software of instance
+	 * @param version Version of instance
+	 * @param contact Contact information for instance
+	 * @param updatedAt When instance was last updated
 	 *
-	 * @return Created instance
+	 * @return Registered instance
 	 * */
 	@JvmStatic
-	fun register(instance: PartialInstance): InstanceEntity? {
+	fun register(
+		host: String,
+		name: String? = null,
+		description: String? = null,
+		color: String? = null,
+		icon: String? = null,
+		software: String? = null,
+		version: String? = null,
+		contact: String? = null,
+		updatedAt: LocalDateTime
+	): InstanceEntity {
+		val id = IdentifierService.generate()
 		transaction {
-			InstanceEntity.new(instance.id) {
-				this.host = instance.host!!
+			InstanceEntity.new(id) {
+				this.host = host
 
-				this.name = instance.name
-				this.description = instance.description
-				if (instance.color != null)
-					this.color = instance.color!!
-				this.icon = instance.icon
+				this.name = name
+				this.description = description
+				if (color != null)
+					this.color = color.removePrefix("#")
+				this.icon = icon
 
-				this.software = instance.software
-				this.version = instance.version
-				this.contact = instance.contact
+				this.software = software
+				this.version = version
+				this.contact = contact
 
-				this.updatedAt = instance.updatedAt?.toLocalDateTime()
+				this.updatedAt = updatedAt
 			}
 		}
 
-		val instance = getById(instance.id!!)!!
-		InstanceDiscoverEvent(Instance.fromEntity(instance)).call()
+		val instance = getById(id)!!
+		InstanceDiscoverEvent(instance).call()
 
 		return instance
 	}

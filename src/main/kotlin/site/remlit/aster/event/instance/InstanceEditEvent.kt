@@ -1,6 +1,7 @@
 package site.remlit.aster.event.instance
 
 import site.remlit.aster.common.model.Instance
+import site.remlit.aster.db.entity.InstanceEntity
 
 
 /**
@@ -8,4 +9,4 @@ import site.remlit.aster.common.model.Instance
  *
  * @since 2025.12.2.2-SNAPSHOT
  * */
-class InstanceEditEvent(instance: Instance) : InstanceEvent(instance)
+class InstanceEditEvent(instance: InstanceEntity) : InstanceEvent(instance)

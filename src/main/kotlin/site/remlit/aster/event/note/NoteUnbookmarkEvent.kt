@@ -2,6 +2,8 @@ package site.remlit.aster.event.note
 
 import site.remlit.aster.common.model.Note
 import site.remlit.aster.common.model.User
+import site.remlit.aster.db.entity.NoteEntity
+import site.remlit.aster.db.entity.UserEntity
 
 /**
  * Event for when a note is unbookmarked by a user
@@ -11,4 +13,4 @@ import site.remlit.aster.common.model.User
  *
  * @since 2025.11.4.0-SNAPSHOT
  * */
-class NoteUnbookmarkEvent(note: Note, user: User) : NoteInteractionEvent(note, user)
+class NoteUnbookmarkEvent(note: NoteEntity, user: UserEntity) : NoteInteractionEvent(note, user)

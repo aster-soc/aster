@@ -13,12 +13,12 @@ import io.ktor.server.plugins.contentnegotiation.*
 import io.ktor.server.plugins.defaultheaders.*
 import io.ktor.server.plugins.doublereceive.*
 import io.ktor.server.plugins.forwardedheaders.*
+import io.ktor.server.plugins.ratelimit.RateLimit
 import io.ktor.server.plugins.statuspages.*
 import io.ktor.server.request.*
 import io.ktor.server.response.*
-import io.ktor.server.websocket.WebSockets
+import io.ktor.server.websocket.*
 import kotlinx.coroutines.runBlocking
-import org.jetbrains.annotations.ApiStatus
 import org.slf4j.LoggerFactory
 import site.remlit.aster.common.model.ApiError
 import site.remlit.aster.db.Database
@@ -26,7 +26,6 @@ import site.remlit.aster.event.application.ApplicationBeginShutdownEvent
 import site.remlit.aster.event.application.ApplicationBeginStartEvent
 import site.remlit.aster.event.application.ApplicationFinishShutdownEvent
 import site.remlit.aster.event.application.ApplicationFinishStartEvent
-import site.remlit.aster.event.internal.InternalRouterReloadEvent
 import site.remlit.aster.model.ApiException
 import site.remlit.aster.model.Configuration
 import site.remlit.aster.model.ap.ApValidationException
@@ -34,21 +33,13 @@ import site.remlit.aster.model.ap.ApValidationExceptionType
 import site.remlit.aster.registry.ApObjectTypeRegistry
 import site.remlit.aster.registry.ApTagTypeRegistry
 import site.remlit.aster.registry.PluginRegistry
-import site.remlit.aster.service.CommandLineService
-import site.remlit.aster.service.IdentifierService
-import site.remlit.aster.service.MigrationService
-import site.remlit.aster.service.NoteService
-import site.remlit.aster.service.QueueService
-import site.remlit.aster.service.SetupService
-import site.remlit.aster.util.addShutdownHook
+import site.remlit.aster.service.*
+import site.remlit.aster.util.shutdownHook
 import site.remlit.aster.util.jsonConfig
 import site.remlit.aster.util.setJsonConfig
-import site.remlit.effekt.effect
 import kotlin.system.exitProcess
+import kotlin.time.Duration.Companion.seconds
 
-typealias KtorApplication = io.ktor.server.application.Application
-
-private class Application
 private val logger = LoggerFactory.getLogger(Application::class.java)
 
 /**
@@ -56,9 +47,9 @@ private val logger = LoggerFactory.getLogger(Application::class.java)
  * */
 internal fun main(args: Array<String>) {
 	if (args.isNotEmpty() && !args[0].startsWith("-"))
-		return runBlocking {
-			CommandLineService.execute(args)
-		}
+		return runBlocking { CommandLineService.execute(args) }
+
+	ApplicationBeginStartEvent().call()
 
 	if (Configuration.debug) CommandLineService.printDebug(args)
 
@@ -80,46 +71,45 @@ internal fun main(args: Array<String>) {
 		logger.warn("-----------------------------------------------")
 	}
 
-	ApplicationBeginStartEvent().call()
+	val server = embeddedServer(Netty, Configuration.port, Configuration.host, module = Application::module)
 
-	val server = embeddedServer(Netty, Configuration.port, Configuration.host, module = KtorApplication::module)
-
-	addShutdownHook {
-		server.stop()
-		Database.dataSource.close()
-		ApplicationFinishShutdownEvent().call()
-		logger.info("Goodbye!")
-		return@addShutdownHook
-	}
-
-	server.start(wait = true)
-}
-
-@ApiStatus.Internal
-fun KtorApplication.module() {
-	addShutdownHook {
+	shutdownHook {
 		ApplicationBeginShutdownEvent().call()
 		logger.info("Shutting down...")
+		server.stop()
+
 		PluginRegistry.disableAll()
 		QueueService.stop()
+		Database.dataSource.close()
+
+		ApplicationFinishShutdownEvent().call()
+		logger.info("Goodbye!")
+		return@shutdownHook
 	}
 
-	// Initializes database
+
+	// Initializes database and connect
 	Database.connection
 
 	MigrationService.isUpToDate()
 
+	// Register weird serialization stuff, then configure json
 	ApObjectTypeRegistry.registerInternal()
 	ApTagTypeRegistry.registerInternal()
 
 	setJsonConfig()
 
+	// Register event effects
 	NoteService.registerEffects()
+
 
 	SetupService.setup()
 	PluginRegistry.initialize()
 
-	install(DoubleReceive)
+	server.start(wait = true)
+}
+
+internal fun Application.module() {install(DoubleReceive)
 	install(AutoHeadResponse)
 	install(DefaultHeaders)
 	install(ForwardedHeaders)
@@ -128,14 +118,14 @@ fun KtorApplication.module() {
 	install(CallLogging) {
 		filter { call ->
 			!call.request.uri.startsWith("/metrics") &&
-					!call.request.uri.startsWith("/assets") &&
-					!call.request.uri.startsWith("/admin/assets") &&
-					!call.request.uri.startsWith("/uikit") &&
-					!call.request.uri.startsWith("/favicon") &&
-					!call.request.uri.startsWith("/installHook.js") &&
-					!call.request.uri.startsWith("/admin/installHook.js") &&
-					!call.request.uri.startsWith("/manifest.json") &&
-					!call.request.uri.startsWith("/robots.txt")
+				!call.request.uri.startsWith("/assets") &&
+				!call.request.uri.startsWith("/admin/assets") &&
+				!call.request.uri.startsWith("/uikit") &&
+				!call.request.uri.startsWith("/favicon") &&
+				!call.request.uri.startsWith("/installHook.js") &&
+				!call.request.uri.startsWith("/admin/installHook.js") &&
+				!call.request.uri.startsWith("/manifest.json") &&
+				!call.request.uri.startsWith("/robots.txt")
 		}
 		format { call ->
 			val method = call.request.httpMethod.value
@@ -223,12 +213,13 @@ fun KtorApplication.module() {
 		}
 	}
 
-	configureRouting()
-
-	effect<InternalRouterReloadEvent> {
-		logger.warn("Unable to restart router. Please restart for routes to update.")
+	install(RateLimit) {
+		global {
+			rateLimiter(limit = 500, refillPeriod = 5.seconds)
+		}
 	}
 
+	configureRouting()
 	configureQueue()
 
 	ApplicationFinishStartEvent().call()

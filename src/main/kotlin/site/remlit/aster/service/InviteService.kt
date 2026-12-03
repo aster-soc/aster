@@ -6,13 +6,15 @@ import org.jetbrains.exposed.v1.dao.load
 import org.jetbrains.exposed.v1.jdbc.select
 import org.jetbrains.exposed.v1.jdbc.selectAll
 import org.jetbrains.exposed.v1.jdbc.transactions.transaction
-import site.remlit.aster.common.model.Invite
 import site.remlit.aster.db.entity.InviteEntity
 import site.remlit.aster.db.entity.NoteEntity
+import site.remlit.aster.db.entity.UserEntity
 import site.remlit.aster.db.table.InviteTable
+import site.remlit.aster.event.invite.InviteCreateEvent
+import site.remlit.aster.event.invite.InviteDeleteEvent
+import site.remlit.aster.event.invite.InviteUseEvent
 import site.remlit.aster.model.Configuration
 import site.remlit.aster.model.Service
-import site.remlit.aster.util.model.fromEntity
 
 /**
  * Service for managing user invites.
@@ -28,15 +30,11 @@ object InviteService : Service {
 	 * @return Found invite, if any
 	 * */
 	@JvmStatic
-	fun get(where: Op<Boolean>): Invite? = transaction {
-		val invite = InviteEntity
+	fun get(where: Op<Boolean>): InviteEntity? = transaction {
+		InviteEntity
 			.find { where }
 			.singleOrNull()
 			?.load(NoteEntity::user)
-
-		if (invite != null)
-			Invite.fromEntity(invite)
-		else null
 	}
 
 	/**
@@ -47,7 +45,7 @@ object InviteService : Service {
 	 * @return Found invite, if any
 	 * */
 	@JvmStatic
-	fun getById(id: String): Invite? = get(InviteTable.id eq id)
+	fun getById(id: String): InviteEntity? = get(InviteTable.id eq id)
 
 	/**
 	 * Get an invitation by code
@@ -57,13 +55,13 @@ object InviteService : Service {
 	 * @return Found invite, if any
 	 * */
 	@JvmStatic
-	fun getByCode(code: String): Invite? = get(InviteTable.code eq code)
+	fun getByCode(code: String): InviteEntity? = get(InviteTable.code eq code)
 
 	/**
 	 * Get many invitations
 	 *
 	 * @param where Query to find invites
-	 * @param take Number of users to take
+	 * @param take Number of invites to take
 	 * @param offset Offset for query
 	 *
 	 * @return Found invites, if any
@@ -98,16 +96,48 @@ object InviteService : Service {
 	}
 
 	/**
+	 * Create an invitation
+	 *
+	 * @param creator User creating the invite
+	 *
+	 * @return Created invite
+	 * */
+	@JvmStatic
+	fun create(
+		creator: UserEntity = UserService.getInstanceActor()
+	): InviteEntity {
+		val id = IdentifierService.generate()
+		val code = RandomService.generateString()
+
+		transaction {
+			InviteEntity.new(id) {
+				this.code = code
+				this.creator = creator
+			}
+		}
+
+		val invite = get(InviteTable.id eq id)!!
+		InviteCreateEvent(invite).call()
+
+		return invite
+	}
+
+	/**
 	 * Delete an invitation
 	 *
 	 * @param where Query to find invite
 	 * */
 	@JvmStatic
 	fun delete(where: Op<Boolean>) = transaction {
+		val invite = get(where)
+			?: throw IllegalArgumentException("No invite found")
+
 		InviteEntity
-			.find { where }
+			.find { InviteTable.id eq invite.id }
 			.singleOrNull()
 			?.delete()
+
+		InviteDeleteEvent(invite).call()
 	}
 
 	/**
@@ -155,5 +185,7 @@ object InviteService : Service {
 				it.usedAt = TimeService.now()
 			}
 		}
+
+		InviteUseEvent(invite).call()
 	}
 }

@@ -1,7 +1,7 @@
 package site.remlit.aster.service.ap
 
-import site.remlit.aster.common.model.Visibility
 import site.remlit.aster.model.Service
+import site.remlit.aster.model.mastodon.MastodonVisibility
 
 /**
  * Service for understanding visibility in ActivityPub terms.
@@ -22,27 +22,27 @@ object ApVisibilityService : Service {
 	 * */
 	@JvmStatic
 	fun visibilityToCc(
-		visibility: Visibility,
+		visibility: MastodonVisibility,
 		followersUrl: String?,
 		to: List<String>?
 	): Pair<List<String>, List<String>> {
 		return when (visibility) {
-			Visibility.Public -> Pair(
+			MastodonVisibility.Public -> Pair(
 				listOf(AS_PUBLIC),
 				emptyList()
 			)
 
-			Visibility.Unlisted -> Pair(
+			MastodonVisibility.Unlisted -> Pair(
 				if (followersUrl != null) listOf(followersUrl) else listOf(),
 				listOf(AS_PUBLIC)
 			)
 
-			Visibility.Followers -> Pair(
+			MastodonVisibility.Private -> Pair(
 				(if (followersUrl != null) listOf(followersUrl) else listOf()),
 				emptyList()
 			)
 
-			Visibility.Direct -> Pair(
+			MastodonVisibility.Direct -> Pair(
 				to.orEmpty(),
 				emptyList()
 			)
@@ -55,23 +55,23 @@ object ApVisibilityService : Service {
 		cc: List<String>,
 		followersUrl: String?,
 		visibility: String? = null,
-	): Visibility {
+	): MastodonVisibility {
 		when (visibility) {
-			"public" -> return Visibility.Public
-			"unlisted" -> return Visibility.Unlisted
-			"followers" -> return Visibility.Followers
-			"direct" -> return Visibility.Direct
+			"public" -> return MastodonVisibility.Public
+			"unlisted" -> return MastodonVisibility.Unlisted
+			"followers" -> return MastodonVisibility.Private
+			"direct" -> return MastodonVisibility.Direct
 		}
 
 		if (to.contains(followersUrl) && !cc.contains(AS_PUBLIC))
-			return Visibility.Followers
+			return MastodonVisibility.Private
 
 		if (to.contains(followersUrl) && cc.contains(AS_PUBLIC))
-			return Visibility.Unlisted
+			return MastodonVisibility.Unlisted
 
 		if (to.contains(AS_PUBLIC))
-			return Visibility.Public
+			return MastodonVisibility.Public
 
-		return Visibility.Direct
+		return MastodonVisibility.Direct
 	}
 }

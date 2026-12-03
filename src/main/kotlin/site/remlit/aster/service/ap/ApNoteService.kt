@@ -10,15 +10,10 @@ import kotlinx.serialization.json.decodeFromJsonElement
 import kotlinx.serialization.json.jsonObject
 import org.jetbrains.exposed.v1.jdbc.transactions.transaction
 import org.slf4j.LoggerFactory
-import site.remlit.aster.common.model.Note
-import site.remlit.aster.common.model.NoteAttachment
-import site.remlit.aster.common.model.User
-import site.remlit.aster.common.model.Visibility
-import site.remlit.aster.common.model.generated.PartialNote
-import site.remlit.aster.common.util.extractString
-import site.remlit.aster.common.util.ifFails
-import site.remlit.aster.common.util.orNull
-import site.remlit.aster.common.util.toLocalDateTime
+import site.remlit.aster.util.extractString
+import site.remlit.aster.util.ifFails
+import site.remlit.aster.util.orNull
+import site.remlit.aster.util.toLocalDateTime
 import site.remlit.aster.db.entity.NoteEntity
 import site.remlit.aster.event.note.NoteCreateEvent
 import site.remlit.aster.event.note.NoteEditEvent
@@ -26,16 +21,8 @@ import site.remlit.aster.model.Configuration
 import site.remlit.aster.model.Service
 import site.remlit.aster.model.ap.ApDocument
 import site.remlit.aster.model.ap.ApIdOrObject
-import site.remlit.aster.service.DriveService
-import site.remlit.aster.service.IdentifierService
-import site.remlit.aster.service.InstanceService
-import site.remlit.aster.service.NoteService
-import site.remlit.aster.service.ResolverService
-import site.remlit.aster.service.UserService
-import site.remlit.aster.service.VisibilityService
-import site.remlit.aster.util.detached
+import site.remlit.aster.service.*
 import site.remlit.aster.util.jsonConfig
-import site.remlit.aster.util.model.fromEntity
 import kotlin.time.Clock
 import kotlin.time.Instant
 
@@ -72,7 +59,7 @@ object ApNoteService : Service {
 		}
 
 		CoroutineScope(Dispatchers.Default).launch { InstanceService.resolve(Url(apId).host) }
-		val resolveResponse = ResolverService.resolveSigned(apId, user = user)
+		val resolveResponse = ResolverService.resolveSigned(apId, userId = user)
 
 		if (resolveResponse != null && existingNote == null)
 			return register(toNote(resolveResponse, depth = depth + 1) ?: return null)

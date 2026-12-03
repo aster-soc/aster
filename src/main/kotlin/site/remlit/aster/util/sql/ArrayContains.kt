@@ -1,6 +1,7 @@
 package site.remlit.aster.util.sql
 
 import org.jetbrains.exposed.v1.core.ExpressionWithColumnType
+import org.jetbrains.exposed.v1.core.NotOp
 import org.jetbrains.exposed.v1.core.arrayParam
 import org.jetbrains.exposed.v1.core.dao.id.EntityID
 

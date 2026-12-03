@@ -4,14 +4,13 @@ import org.jetbrains.exposed.v1.core.Op
 import org.jetbrains.exposed.v1.core.eq
 import org.jetbrains.exposed.v1.core.inList
 import org.jetbrains.exposed.v1.jdbc.transactions.transaction
-import site.remlit.aster.common.model.User
-import site.remlit.aster.common.model.type.RoleType
+import site.remlit.aster.model.type.RoleType
 import site.remlit.aster.db.entity.RoleEntity
+import site.remlit.aster.db.entity.UserEntity
 import site.remlit.aster.db.table.RoleTable
 import site.remlit.aster.db.table.UserTable
 import site.remlit.aster.model.Configuration
 import site.remlit.aster.model.Service
-import site.remlit.aster.util.model.fromEntity
 import site.remlit.aster.util.sql.arrayContains
 
 /**
@@ -109,10 +108,7 @@ object RoleService : Service {
 		val user = UserService.getById(userId)
 		val rolesOfType = getMany(RoleTable.type eq type)
 
-		if (user != null && rolesOfType.any { it.id.toString() in user.roles })
-			return true
-
-		return false
+		return user != null && rolesOfType.any { it.id.toString() in user.roles }
 	}
 
 	/**
@@ -123,17 +119,14 @@ object RoleService : Service {
 	 * @return List of users with a role of a certain type
 	 * */
 	@JvmStatic
-	fun getUsersOfType(type: RoleType): List<User> {
+	fun getUsersOfType(type: RoleType): List<UserEntity> {
 		val rolesOfType = getMany(RoleTable.type eq type)
 
-		val usersOfType = mutableListOf<User>()
+		val usersOfType = mutableListOf<UserEntity>()
 
-		for (role in rolesOfType) {
-			UserService.getMany(UserTable.roles arrayContains listOf(role.id)).forEach { userEntity ->
-				val user = User.fromEntity(userEntity)
-
-				if (!usersOfType.contains(user))
-					usersOfType.add(user)
+		rolesOfType.forEach {
+			UserService.getMany(UserTable.roles arrayContains listOf(it.id)).forEach { userEntity ->
+				if (!usersOfType.contains(userEntity)) usersOfType.add(userEntity)
 			}
 		}
 

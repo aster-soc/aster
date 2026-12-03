@@ -1,19 +1,17 @@
 package site.remlit.aster.model.ap
 
-import kotlinx.coroutines.runBlocking
 import kotlinx.serialization.SerialName
 import kotlinx.serialization.Serializable
 import org.jetbrains.exposed.v1.core.and
 import org.jetbrains.exposed.v1.core.eq
 import site.remlit.aster.common.model.Note
 import site.remlit.aster.common.model.Visibility
+import site.remlit.aster.db.entity.NoteEntity
 import site.remlit.aster.db.table.UserTable
 import site.remlit.aster.model.ap.tag.ApMentionTag
 import site.remlit.aster.service.UserService
-import site.remlit.aster.service.ap.ApActorService
 import site.remlit.aster.service.ap.ApVisibilityService
 import site.remlit.aster.util.jsonConfig
-import site.remlit.aster.util.model.fromEntity
 import site.remlit.mfmkt.MfmKt
 import site.remlit.mfmkt.model.MfmMention
 import kotlin.time.Instant
@@ -50,7 +48,7 @@ data class ApNote(
 
 ) : ApObjectWithContext() {
 	companion object {
-		fun fromEntity(note: Note): ApNote {
+		fun fromEntity(note: NoteEntity): ApNote {
 			val (to, cc) = ApVisibilityService.visibilityToCc(
 				note.visibility,
 				followersUrl = null,
