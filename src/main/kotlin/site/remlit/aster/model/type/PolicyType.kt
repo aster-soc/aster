@@ -1,13 +1,11 @@
-package site.remlit.aster.common.model.type
+package site.remlit.aster.model.type
 
 import kotlinx.serialization.SerialName
 import kotlinx.serialization.Serializable
-import kotlin.js.JsExport
 
 /**
  * Federation Policy types determine how a Policy should be enforced
  * */
-@JsExport
 @Serializable
 enum class PolicyType {
 	/**

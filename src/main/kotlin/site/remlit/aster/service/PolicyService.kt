@@ -7,11 +7,9 @@ import org.jetbrains.exposed.v1.core.or
 import org.jetbrains.exposed.v1.jdbc.transactions.transaction
 import org.slf4j.Logger
 import org.slf4j.LoggerFactory
-import site.remlit.aster.common.model.Policy
-import site.remlit.aster.common.model.type.PolicyType
+import site.remlit.aster.model.type.PolicyType
 import site.remlit.aster.db.entity.PolicyEntity
 import site.remlit.aster.db.table.PolicyTable
-import site.remlit.aster.event.policy.PolicyCreateEvent
 import site.remlit.aster.model.Configuration
 import site.remlit.aster.model.Service
 

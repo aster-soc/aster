@@ -7,7 +7,7 @@ import io.ktor.server.util.*
 import org.jetbrains.exposed.v1.core.and
 import org.jetbrains.exposed.v1.core.eq
 import org.jetbrains.exposed.v1.core.neq
-import site.remlit.aster.common.model.type.InstanceRegistrationsType
+import site.remlit.aster.model.type.InstanceRegistrationsType
 import site.remlit.aster.db.table.UserTable
 import site.remlit.aster.model.*
 import site.remlit.aster.model.nodeinfo.NodeInfo

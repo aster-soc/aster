@@ -8,9 +8,7 @@ import org.jetbrains.exposed.v1.jdbc.selectAll
 import org.jetbrains.exposed.v1.jdbc.transactions.transaction
 import org.slf4j.Logger
 import org.slf4j.LoggerFactory
-import site.remlit.aster.common.model.*
-import site.remlit.aster.common.model.type.NotificationType
-import site.remlit.aster.db.entity.DriveFileEntity
+import site.remlit.aster.model.type.NotificationType
 import site.remlit.aster.db.entity.NoteEntity
 import site.remlit.aster.db.entity.NoteLikeEntity
 import site.remlit.aster.db.entity.UserEntity
@@ -256,11 +254,11 @@ object NoteService : Service {
 	 * */
 	@JvmStatic
 	fun update(
-		note: Note,
+		note: NoteEntity,
         cw: String? = note.cw,
         content: String? = note.content,
 	): NoteEntity {
-        val user = UserService.getById(note.user.id)
+        val user = UserService.getById(note.user.id.toString())
 			?: throw IllegalArgumentException("Note author not found")
 
 		if (cw != null && cw.length > Configuration.note.maxLength.cw)
@@ -270,14 +268,14 @@ object NoteService : Service {
 			throw IllegalArgumentException("Content cannot be longer than ${Configuration.note.maxLength.content}")
 
 		transaction {
-			NoteEntity.findByIdAndUpdate(note.id) {
+			NoteEntity.findByIdAndUpdate(note.id.toString()) {
 				it.cw = cw?.ifEmpty { null }
 				it.content = content?.ifEmpty { null }
 				it.updatedAt = TimeService.now()
 			}
 		}
 
-        val newNote = getById(note.id)!!
+        val newNote = getById(note.id.toString())!!
 
         NoteEditEvent(newNote).call()
 
@@ -548,13 +546,13 @@ object NoteService : Service {
 	 * Prevent a note from sending notifications to the author
 	 * or other mentioned local users.
 	 *
-	 * @param user User to mute notifications for
+	 * @param userId ID of user to mute notifications for
 	 * @param noteId ID of note to mute
 	 */
 	@JvmStatic
 	// TODO: duration?
 	fun mute(
-		user: User,
+		userId: String,
 		noteId: String
 	): Nothing = TODO()
 

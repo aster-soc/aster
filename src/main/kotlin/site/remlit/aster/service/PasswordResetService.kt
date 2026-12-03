@@ -4,7 +4,6 @@ import at.favre.lib.crypto.bcrypt.BCrypt
 import org.jetbrains.exposed.v1.core.eq
 import org.jetbrains.exposed.v1.jdbc.transactions.transaction
 import org.slf4j.LoggerFactory
-import site.remlit.aster.common.model.User
 import site.remlit.aster.db.entity.PasswordResetCodeEntity
 import site.remlit.aster.db.entity.UserEntity
 import site.remlit.aster.db.entity.UserPrivateEntity
@@ -13,7 +12,6 @@ import site.remlit.aster.event.user.UserPasswordResetEvent
 import site.remlit.aster.model.Service
 import site.remlit.aster.util.PASSWORD_HASH_COST
 import site.remlit.aster.util.PASSWORD_MIN_LENGTH
-import site.remlit.aster.util.model.fromEntity
 
 /**
  * Service for managing password resets.
@@ -96,6 +94,6 @@ object PasswordResetService : Service {
 			}
 		}
 
-        UserPasswordResetEvent(User.fromEntity(user)).call()
+        UserPasswordResetEvent(user).call()
 	}
 }

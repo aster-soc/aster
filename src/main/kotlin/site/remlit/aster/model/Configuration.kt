@@ -2,8 +2,8 @@ package site.remlit.aster.model
 
 import io.ktor.http.*
 import io.ktor.server.config.yaml.*
-import site.remlit.aster.common.model.type.FileStorageType
-import site.remlit.aster.common.model.type.InstanceRegistrationsType
+import site.remlit.aster.model.type.FileStorageType
+import site.remlit.aster.model.type.InstanceRegistrationsType
 import site.remlit.aster.exception.ConfigurationException
 import site.remlit.aster.service.TimeService
 import site.remlit.aster.util.capitalize

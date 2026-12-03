@@ -10,11 +10,6 @@ import kotlinx.serialization.json.decodeFromJsonElement
 import kotlinx.serialization.json.jsonObject
 import org.jetbrains.exposed.v1.jdbc.transactions.transaction
 import org.slf4j.LoggerFactory
-import site.remlit.aster.common.model.Note
-import site.remlit.aster.common.model.NoteAttachment
-import site.remlit.aster.common.model.User
-import site.remlit.aster.common.model.Visibility
-import site.remlit.aster.common.model.generated.PartialNote
 import site.remlit.aster.util.extractString
 import site.remlit.aster.util.ifFails
 import site.remlit.aster.util.orNull
@@ -28,7 +23,6 @@ import site.remlit.aster.model.ap.ApDocument
 import site.remlit.aster.model.ap.ApIdOrObject
 import site.remlit.aster.service.*
 import site.remlit.aster.util.jsonConfig
-import site.remlit.aster.util.model.fromEntity
 import kotlin.time.Clock
 import kotlin.time.Instant
 

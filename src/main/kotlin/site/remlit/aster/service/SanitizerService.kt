@@ -1,6 +1,5 @@
 package site.remlit.aster.service
 
-import io.ktor.http.escapeIfNeeded
 import io.ktor.util.escapeHTML
 import org.owasp.html.HtmlPolicyBuilder
 import org.owasp.html.PolicyFactory

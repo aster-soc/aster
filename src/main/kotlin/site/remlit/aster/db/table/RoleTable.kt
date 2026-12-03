@@ -3,7 +3,7 @@ package site.remlit.aster.db.table
 import org.jetbrains.exposed.v1.core.dao.id.IdTable
 import org.jetbrains.exposed.v1.datetime.CurrentDateTime
 import org.jetbrains.exposed.v1.datetime.datetime
-import site.remlit.aster.common.model.type.RoleType
+import site.remlit.aster.model.type.RoleType
 import site.remlit.aster.util.TEXT_MEDIUM
 import site.remlit.aster.util.TEXT_SMALL
 import site.remlit.aster.util.TEXT_TINY

@@ -10,9 +10,6 @@ import org.jetbrains.exposed.v1.core.and
 import org.jetbrains.exposed.v1.core.eq
 import org.jetbrains.exposed.v1.jdbc.transactions.transaction
 import org.slf4j.LoggerFactory
-import site.remlit.aster.common.model.User
-import site.remlit.aster.common.model.generated.PartialUser
-import site.remlit.aster.common.util.*
 import site.remlit.aster.db.entity.UserEntity
 import site.remlit.aster.db.table.UserTable
 import site.remlit.aster.event.user.UserCreateEvent
@@ -26,9 +23,9 @@ import site.remlit.aster.util.extractBoolean
 import site.remlit.aster.util.extractObject
 import site.remlit.aster.util.extractString
 import site.remlit.aster.util.jsonConfig
-import site.remlit.aster.util.model.fromEntity
 import site.remlit.aster.util.orNull
 import site.remlit.aster.util.toLocalDateTime
+import site.remlit.aster.util.toLocalInstant
 import kotlin.time.Clock
 import kotlin.time.Instant
 
@@ -55,15 +52,84 @@ object ApActorService : Service {
 		if ((existing != null) && !refetch) return existing
 
 		CoroutineScope(Dispatchers.Default).launch { InstanceService.resolve(Url(apId).host) }
-		val resolveResponse = ResolverService.resolveSigned(apId)
+		val resolveResponse = ResolverService.resolveSigned(apId) ?: return null
 
-		if (resolveResponse != null && existing == null)
-			return register(toUser(resolveResponse) ?: return null)
 
-		if (resolveResponse != null && existing != null)
-			return update(toUser(resolveResponse, User.fromEntity(existing)) ?: return null)
+		val extractedId = extractString { resolveResponse["id"] }
 
-		return null
+		if (extractedId.isNullOrBlank()) {
+			logger.debug("Actor ID is null or blank")
+			return null
+		}
+
+		val extractedType = extractString { resolveResponse["type"] }
+
+		if (
+			extractedType.isNullOrBlank() ||
+			!listOf("Person", "Service").contains(extractedType)
+		) {
+			logger.debug("Actor type is null, is blank, or invalid")
+			return null
+		}
+
+		val extractedPreferredUsername = extractString { resolveResponse["preferredUsername"] }
+
+		if (extractedPreferredUsername.isNullOrBlank()) {
+			logger.debug("Actor preferredUsername is null or blank")
+			return null
+		}
+
+		val extractedSharedInbox = extractString { resolveResponse["sharedInbox"] }
+		val extractedInbox = extractString { resolveResponse["inbox"] }
+
+		val inbox = extractedSharedInbox ?: extractedInbox
+
+		if (inbox == null || inbox.isBlank()) {
+			logger.debug("Actor inbox is null or blank")
+			return null
+		}
+
+		val extractedMisskeySummary = extractString { resolveResponse["_misskey_summary"] }
+		val extractedSummary = extractString { resolveResponse["summary"] }
+
+		val summary = extractedMisskeySummary ?: extractedSummary
+
+		val extractedIcon = resolveResponse["icon"]
+		val extractedImage = resolveResponse["image"]
+
+		val icon = if (extractedIcon is JsonObject)
+			jsonConfig.decodeFromJsonElement<ApImage>(extractedIcon) else null
+		val image = if (extractedImage is JsonObject)
+			jsonConfig.decodeFromJsonElement<ApImage>(extractedImage) else null
+
+		val extractedPublicKey = extractString {
+			extractObject { resolveResponse["publicKey"] }?.get("publicKeyPem")
+		}
+
+		if (extractedPublicKey.isNullOrBlank()) {
+			logger.debug("Actor public key is null or blank")
+			return null
+		}
+
+		val followers = extractString { resolveResponse["followers"] }
+		val following = extractString { resolveResponse["following"] }
+
+		val extractedPublished = extractString { resolveResponse["published"] }
+		val published = if (extractedPublished != null)
+			orNull { Instant.parse(extractedPublished) } ?: Clock.System.now()
+		else Clock.System.now()
+
+
+		if (existing == null)
+			return register(
+				apId = apId,
+
+			)
+
+		return update(
+			user = existing,
+
+		)
 	}
 
 	/**
@@ -111,77 +177,12 @@ object ApActorService : Service {
 		}
 	}
 
-	// partials used here since a regular user has the expectation of being real,
-	// may in future have calculated fields like likes on note, where creating them
-	// would waste a query and potentially error
 	@JvmStatic
 	fun toUser(
 		json: JsonObject,
-		existing: User? = null
+		existing: UserEntity? = null
 	): PartialUser? {
-		val extractedId = extractString { json["id"] }
 
-		if (extractedId.isNullOrBlank()) {
-			logger.debug("Actor ID is null or blank")
-			return null
-		}
-
-		val extractedType = extractString { json["type"] }
-
-		if (
-			extractedType.isNullOrBlank() ||
-			!listOf("Person", "Service").contains(extractedType)
-		) {
-			logger.debug("Actor type is null, is blank, or invalid")
-			return null
-		}
-
-		val extractedPreferredUsername = extractString { json["preferredUsername"] }
-
-		if (extractedPreferredUsername.isNullOrBlank()) {
-			logger.debug("Actor preferredUsername is null or blank")
-			return null
-		}
-
-		val extractedSharedInbox = extractString { json["sharedInbox"] }
-		val extractedInbox = extractString { json["inbox"] }
-
-		val inbox = extractedSharedInbox ?: extractedInbox
-
-		if (inbox == null || inbox.isBlank()) {
-			logger.debug("Actor inbox is null or blank")
-			return null
-		}
-
-		val extractedMisskeySummary = extractString { json["_misskey_summary"] }
-		val extractedSummary = extractString { json["summary"] }
-
-		val summary = extractedMisskeySummary ?: extractedSummary
-
-		val extractedIcon = json["icon"]
-		val extractedImage = json["image"]
-
-		val icon = if (extractedIcon is JsonObject)
-			jsonConfig.decodeFromJsonElement<ApImage>(extractedIcon) else null
-		val image = if (extractedImage is JsonObject)
-			jsonConfig.decodeFromJsonElement<ApImage>(extractedImage) else null
-
-		val extractedPublicKey = extractString {
-			extractObject { json["publicKey"] }?.get("publicKeyPem")
-		}
-
-		if (extractedPublicKey.isNullOrBlank()) {
-			logger.debug("Actor public key is null or blank")
-			return null
-		}
-
-		val followers = extractString { json["followers"] }
-		val following = extractString { json["following"] }
-
-		val extractedPublished = extractString { json["published"] }
-		val published = if (extractedPublished != null)
-			orNull { Instant.parse(extractedPublished) } ?: Clock.System.now()
-		else Clock.System.now()
 
 		return PartialUser(
 			id = existing?.id ?: IdentifierService.generate(),
@@ -237,52 +238,81 @@ object ApActorService : Service {
 	 * @return UserEntity or null
 	 * */
 	@JvmStatic
-	fun update(user: PartialUser): UserEntity? {
+	fun update(
+		user: UserEntity,
+
+		username: String,
+		displayName: String?,
+
+		bio: String?,
+		birthday: String?,
+		location: String?,
+
+		avatar: String?,
+		avatarAlt: String?,
+		banner: String?,
+		bannerAlt: String?,
+
+		inbox: String = user.inbox,
+		outbox: String? = user.outbox,
+
+		activated: Boolean?,
+		automated: Boolean?,
+		suspended: Boolean?,
+		sensitive: Boolean?,
+		discoverable: Boolean?,
+		locked: Boolean?,
+		indexable: Boolean?,
+		isCat: Boolean?,
+		speakAsCat: Boolean?,
+
+		followersUrl: String,
+		followingUrl: String,
+
+		createdAt: Instant = user.createdAt.toLocalInstant(),
+		updatedAt: Instant? = Clock.System.now(),
+
+		publicKey: String = user.publicKey
+	): UserEntity? {
 		transaction {
-			UserEntity.findByIdAndUpdate(user.id!!) {
-				it.apId = user.apId!!
+			UserEntity.findByIdAndUpdate(user.id.toString()) {
+				it.username = username
+				it.displayName = displayName
 
-				it.username = user.username!!
-				it.displayName = user.displayName
+				it.bio = bio
+				it.birthday = birthday
+				it.location = location
 
-				it.host = user.host
+				it.avatar = avatar
+				it.avatarAlt = avatarAlt
+				it.banner = banner
+				it.bannerAlt = bannerAlt
 
-				it.bio = user.bio
-				it.birthday = user.birthday
-				it.location = user.location
+				it.inbox = inbox
+				it.outbox = outbox
 
-				it.avatar = user.avatar
-				it.avatarAlt = user.avatarAlt
-				it.banner = user.banner
-				it.bannerAlt = user.bannerAlt
+				it.activated = activated ?: true
+				it.automated = automated ?: false
+				it.suspended = suspended ?: false
+				it.sensitive = sensitive ?: false
+				it.discoverable = discoverable ?: false
+				it.locked = locked ?: false
+				it.indexable = indexable ?: false
+				it.isCat = isCat ?: false
+				it.speakAsCat = speakAsCat ?: false
 
-				it.inbox = user.inbox!!
-				it.outbox = user.outbox
+				it.followersUrl = followersUrl
+				it.followingUrl = followingUrl
 
-				it.activated = user.activated ?: true
-				it.automated = user.automated ?: false
-				it.suspended = user.suspended ?: false
-				it.sensitive = user.sensitive ?: false
-				it.discoverable = user.discoverable ?: false
-				it.locked = user.locked ?: false
-				it.indexable = user.indexable ?: false
-				it.isCat = user.isCat ?: false
-				it.speakAsCat = user.speakAsCat ?: false
+				it.createdAt = createdAt.toLocalDateTime()
+				it.updatedAt = (updatedAt ?: Clock.System.now()).toLocalDateTime()
 
-				it.followersUrl = user.followersUrl
-				it.followingUrl = user.followingUrl
-
-				it.createdAt = (user.createdAt ?: Clock.System.now()).toLocalDateTime()
-				it.updatedAt = user.updatedAt?.toLocalDateTime()
-
-				it.publicKey = user.publicKey!!
+				it.publicKey = publicKey
 			}
 		}
 
-		val newUser = UserService.getById(user.id!!)
-
-		if (newUser != null)
-			UserEditEvent(User.fromEntity(newUser)).call()
+		val newUser = UserService.getById(user.id.toString())!!
+		UserEditEvent(newUser).call()
 
 		return newUser
 	}
@@ -295,52 +325,88 @@ object ApActorService : Service {
 	 * @return UserEntity or null
 	 * */
 	@JvmStatic
-	fun register(user: PartialUser): UserEntity? {
+	fun register(
+		apId: String,
+
+		username: String,
+		displayName: String?,
+
+		host: String,
+
+		bio: String?,
+		birthday: String?,
+		location: String?,
+
+		avatar: String?,
+		avatarAlt: String?,
+		banner: String?,
+		bannerAlt: String?,
+
+		inbox: String,
+		outbox: String?,
+
+		activated: Boolean?,
+		automated: Boolean?,
+		suspended: Boolean?,
+		sensitive: Boolean?,
+		discoverable: Boolean?,
+		locked: Boolean?,
+		indexable: Boolean?,
+		isCat: Boolean?,
+		speakAsCat: Boolean?,
+
+		followersUrl: String,
+		followingUrl: String,
+
+		createdAt: Instant,
+		updatedAt: Instant?,
+
+		publicKey: String
+	): UserEntity {
+		val id = IdentifierService.generate()
 		transaction {
-			UserEntity.new(user.id) {
-				this.apId = user.apId!!
+			UserEntity.new(id) {
+				this.apId = apId
 
-				this.username = user.username!!
-				this.displayName = user.displayName
+				this.username = username
+				this.displayName = displayName
 
-				this.host = user.host
+				this.host = host
 
-				this.bio = user.bio
-				this.birthday = user.birthday
-				this.location = user.location
+				this.bio = bio
+				this.birthday = birthday
+				this.location = location
 
-				this.avatar = user.avatar
-				this.avatarAlt = user.avatarAlt
-				this.banner = user.banner
-				this.bannerAlt = user.bannerAlt
+				this.avatar = avatar
+				this.avatarAlt = avatarAlt
+				this.banner = banner
+				this.bannerAlt = bannerAlt
 
-				this.inbox = user.inbox!!
-				this.outbox = user.outbox
+				this.inbox = inbox!!
+				this.outbox = outbox
 
-				this.activated = user.activated ?: true
-				this.automated = user.automated ?: false
-				this.suspended = user.suspended ?: false
-				this.sensitive = user.sensitive ?: false
-				this.discoverable = user.discoverable ?: false
-				this.locked = user.locked ?: false
-				this.indexable = user.indexable ?: false
-				this.isCat = user.isCat ?: false
-				this.speakAsCat = user.speakAsCat ?: false
+				this.activated = activated ?: true
+				this.automated = automated ?: false
+				this.suspended = suspended ?: false
+				this.sensitive = sensitive ?: false
+				this.discoverable = discoverable ?: false
+				this.locked = locked ?: false
+				this.indexable = indexable ?: false
+				this.isCat = isCat ?: false
+				this.speakAsCat = speakAsCat ?: false
 
-				this.followersUrl = user.followersUrl
-				this.followingUrl = user.followingUrl
+				this.followersUrl = followersUrl
+				this.followingUrl = followingUrl
 
-				this.createdAt = (user.createdAt ?: Clock.System.now()).toLocalDateTime()
-				this.updatedAt = user.updatedAt?.toLocalDateTime()
+				this.createdAt = (createdAt ?: Clock.System.now()).toLocalDateTime()
+				this.updatedAt = updatedAt?.toLocalDateTime()
 
-				this.publicKey = user.publicKey!!
+				this.publicKey = publicKey
 			}
 		}
 
-		val newUser = UserService.getById(user.id!!)
-
-		if (newUser != null)
-			UserCreateEvent(User.fromEntity(newUser)).call()
+		val newUser = UserService.getById(id)!!
+		UserCreateEvent(newUser).call()
 
 		return newUser
 	}

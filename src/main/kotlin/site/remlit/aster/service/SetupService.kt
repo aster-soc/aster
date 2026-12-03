@@ -7,7 +7,7 @@ import org.jetbrains.exposed.v1.core.eq
 import org.jetbrains.exposed.v1.jdbc.transactions.transaction
 import org.slf4j.Logger
 import org.slf4j.LoggerFactory
-import site.remlit.aster.common.model.type.RoleType
+import site.remlit.aster.model.type.RoleType
 import site.remlit.aster.db.entity.RoleEntity
 import site.remlit.aster.db.entity.TakenUsernameEntity
 import site.remlit.aster.db.entity.UserEntity

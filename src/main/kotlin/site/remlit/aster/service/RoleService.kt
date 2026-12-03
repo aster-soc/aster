@@ -4,15 +4,13 @@ import org.jetbrains.exposed.v1.core.Op
 import org.jetbrains.exposed.v1.core.eq
 import org.jetbrains.exposed.v1.core.inList
 import org.jetbrains.exposed.v1.jdbc.transactions.transaction
-import site.remlit.aster.common.model.User
-import site.remlit.aster.common.model.type.RoleType
+import site.remlit.aster.model.type.RoleType
 import site.remlit.aster.db.entity.RoleEntity
 import site.remlit.aster.db.entity.UserEntity
 import site.remlit.aster.db.table.RoleTable
 import site.remlit.aster.db.table.UserTable
 import site.remlit.aster.model.Configuration
 import site.remlit.aster.model.Service
-import site.remlit.aster.util.model.fromEntity
 import site.remlit.aster.util.sql.arrayContains
 
 /**

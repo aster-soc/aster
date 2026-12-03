@@ -4,7 +4,7 @@ import org.jetbrains.exposed.v1.core.ReferenceOption
 import org.jetbrains.exposed.v1.core.dao.id.IdTable
 import org.jetbrains.exposed.v1.datetime.CurrentDateTime
 import org.jetbrains.exposed.v1.datetime.datetime
-import site.remlit.aster.common.model.type.NotificationType
+import site.remlit.aster.model.type.NotificationType
 import site.remlit.aster.util.TEXT_TINY
 
 object NotificationTable : IdTable<String>("notification") {

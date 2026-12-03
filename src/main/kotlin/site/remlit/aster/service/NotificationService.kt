@@ -7,7 +7,7 @@ import org.jetbrains.exposed.v1.core.eq
 import org.jetbrains.exposed.v1.dao.load
 import org.jetbrains.exposed.v1.jdbc.selectAll
 import org.jetbrains.exposed.v1.jdbc.transactions.transaction
-import site.remlit.aster.common.model.type.NotificationType
+import site.remlit.aster.model.type.NotificationType
 import site.remlit.aster.db.entity.NoteEntity
 import site.remlit.aster.db.entity.NotificationEntity
 import site.remlit.aster.db.entity.RelationshipEntity

@@ -88,7 +88,8 @@ object CommandLineService : Service {
 					return
 				}
 
-				"files:clean" -> {
+				/*
+				* "files:clean" -> {
 					val files = DriveService.getMany(DriveFileTable.id neq "")
 
 					logger.info("${files.size} drive files found")
@@ -169,6 +170,7 @@ object CommandLineService : Service {
 
 					return
 				}
+				* */
 
 				"migration:generate" -> {
 					MigrationService.generate()

@@ -6,7 +6,7 @@ import io.ktor.http.*
 import io.ktor.server.http.*
 import org.jetbrains.exposed.v1.jdbc.transactions.transaction
 import org.slf4j.LoggerFactory
-import site.remlit.aster.common.model.type.PolicyType
+import site.remlit.aster.model.type.PolicyType
 import site.remlit.aster.db.entity.DeliverQueueEntity
 import site.remlit.aster.db.entity.UserEntity
 import site.remlit.aster.exception.ResolverException

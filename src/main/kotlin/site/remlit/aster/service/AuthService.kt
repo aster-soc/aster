@@ -4,7 +4,6 @@ import com.j256.twofactorauth.TimeBasedOneTimePasswordUtil
 import org.jetbrains.exposed.v1.core.Op
 import org.jetbrains.exposed.v1.core.eq
 import org.jetbrains.exposed.v1.jdbc.transactions.transaction
-import site.remlit.aster.common.model.User
 import site.remlit.aster.db.entity.AuthEntity
 import site.remlit.aster.db.entity.UserEntity
 import site.remlit.aster.db.entity.UserPrivateEntity
@@ -14,7 +13,6 @@ import site.remlit.aster.event.auth.AuthTokenCreateEvent
 import site.remlit.aster.event.user.UserTotpRegisterEvent
 import site.remlit.aster.event.user.UserTotpUnregisterEvent
 import site.remlit.aster.model.Service
-import site.remlit.aster.util.model.fromEntity
 
 /**
  * Service for managing user authentication.
@@ -114,7 +112,7 @@ object AuthService : Service {
 			}
 		}
 
-		UserTotpRegisterEvent(User.fromEntity(user)).call()
+		UserTotpRegisterEvent(user).call()
 
 		return secret
 	}
@@ -151,6 +149,6 @@ object AuthService : Service {
 			}
 		}
 
-		UserTotpUnregisterEvent(User.fromEntity(user)).call()
+		UserTotpUnregisterEvent(user).call()
 	}
 }

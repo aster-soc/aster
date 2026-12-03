@@ -3,7 +3,6 @@ package site.remlit.aster.service
 import site.remlit.aster.common.model.User
 import site.remlit.aster.model.Service
 import site.remlit.aster.model.mastodon.MastodonVisibility
-import site.remlit.aster.util.model.fromEntity
 
 /**
  * Service for handling visibility in non-ActivityPub contexts.
@@ -15,10 +14,10 @@ object VisibilityService : Service {
 	 * Determines if a user can see an entity
 	 *
 	 * @param visibility Visibility of the entity
-	 * @param author Author of the entity
+	 * @param authorId Author of the entity
 	 * @param to List of user ids, other users who can see this entity
 	 *           (for direct visibility). Not applicable to all entities.
-	 * @param user User who is trying to view the entity
+	 * @param userId User who is trying to view the entity
 	 * @param ignoreRelationship Whether to take relationships into account
 	 *
 	 * @return If the user can see the entity
@@ -26,24 +25,24 @@ object VisibilityService : Service {
 	@JvmStatic
 	fun canISee(
 		visibility: MastodonVisibility,
-		author: String,
+		authorId: String,
 		to: List<String>? = null,
-		user: String? = null,
+		userId: String? = null,
 		ignoreRelationship: Boolean = false
 	): Boolean {
-		if (author == user)
+		if (authorId == userId)
 			return true
 
-		if (user == null && (visibility ==  MastodonVisibility.Unlisted || visibility == MastodonVisibility.Public))
+		if (userId == null && (visibility ==  MastodonVisibility.Unlisted || visibility == MastodonVisibility.Public))
 			return true
 		
-		if (user == null)
+		if (userId == null)
 			return false
 
-		val author = User.fromEntity(UserService.getById(author)
-			?: throw IllegalArgumentException("Author not found"))
-		val user = User.fromEntity(UserService.getById(user)
-			?: throw IllegalArgumentException("User not found"))
+		val author = UserService.getById(authorId)
+			?: throw IllegalArgumentException("Author not found")
+		val user = UserService.getById(userId)
+			?: throw IllegalArgumentException("User not found")
 
 		var ignoreRelationship = ignoreRelationship
 
@@ -51,16 +50,16 @@ object VisibilityService : Service {
 		if (!author.isLocal() && !user.isLocal())
 			ignoreRelationship = true
 
-		if (!ignoreRelationship && RelationshipService.eitherBlocking(user.id, author.id))
+		if (!ignoreRelationship && RelationshipService.eitherBlocking(user.id.toString(), author.id.toString()))
 			return false
 
-		if (to != null && to.contains(user.id))
+		if (to != null && to.contains(user.id.toString()))
 			return true
 
 		if (
 			!ignoreRelationship &&
 			visibility == MastodonVisibility.Private &&
-			!RelationshipService.followExists(user.id, author.id)
+			!RelationshipService.followExists(user.id.toString(), author.id.toString())
 		) return false
 
 		return when (visibility) {

@@ -3,9 +3,8 @@ package site.remlit.aster.service
 import org.jetbrains.exposed.v1.core.*
 import org.jetbrains.exposed.v1.jdbc.selectAll
 import org.jetbrains.exposed.v1.jdbc.transactions.transaction
-import site.remlit.aster.common.model.Relationship
-import site.remlit.aster.common.model.type.NotificationType
-import site.remlit.aster.common.model.type.RelationshipType
+import site.remlit.aster.model.type.NotificationType
+import site.remlit.aster.model.type.RelationshipType
 import site.remlit.aster.db.entity.RelationshipEntity
 import site.remlit.aster.db.entity.UserEntity
 import site.remlit.aster.db.table.RelationshipTable
@@ -169,7 +168,7 @@ object RelationshipService : Service {
 		)
 
 	@JvmStatic
-	fun pairToMap(pair: Pair<Relationship?, Relationship?>): Map<String, Relationship?> =
+	fun pairToMap(pair: Pair<RelationshipEntity?, RelationshipEntity?>): Map<String, RelationshipEntity?> =
 		mapOf(
 			"to" to pair.first,
 			"from" to pair.second

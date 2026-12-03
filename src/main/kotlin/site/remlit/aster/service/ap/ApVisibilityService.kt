@@ -1,6 +1,5 @@
 package site.remlit.aster.service.ap
 
-import site.remlit.aster.common.model.Visibility
 import site.remlit.aster.model.Service
 import site.remlit.aster.model.mastodon.MastodonVisibility
 
